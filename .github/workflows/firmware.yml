@@ -2,7 +2,7 @@ name: MiRouter Pro 1.0
 on:
   push:
     branches: [main]
-    paths: ['tools/**', 'src/**', '.github/workflows/firmware.yml']
+    paths: ['tools/**', 'src/**', 'tests/**', '.github/workflows/firmware.yml']
   workflow_dispatch:
 permissions:
   contents: read

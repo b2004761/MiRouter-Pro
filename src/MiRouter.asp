@@ -16,9 +16,26 @@ button{cursor:pointer}button:hover{border-color:var(--accent)}textarea{display:b
 b{display:block;color:#80fad3;font-size:24px;font-variant-numeric:tabular-nums}
 details{margin:10px 0}#status{font-size:13px;color:var(--sub)}input{max-width:100%}
 @media(max-width:520px){main{padding:14px}section,details{padding:16px}}
+.tones,.tones label{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.tones button[data-tone]{width:35px;height:35px;border:2px solid var(--box);border-radius:50%}
+.tones [aria-pressed=true]{outline:2px solid var(--fg)}
+#mrColor{width:48px;padding:1px;height:38px;cursor:pointer}
+#mrCode{font:16px monospace}
 </style>
-<body><main>
-<header><strong>◉ MiRouter Pro <small>1.0</small></strong><button id="theme">Sáng / tối</button></header>
+<body><main id="mrMain">
+<header><strong>◉ MiRouter Pro 1.0<small style="display:block;font-size:13px;letter-spacing:.05em">Design by Trường</small></strong><button id="theme">Sáng / tối</button></header>
+<details id="appearance"><summary>Màu giao diện</summary>
+<p>Chọn màu nhấn cho bảng điều khiển và các trang quản trị. Mỗi trình duyệt lưu lựa chọn riêng.</p>
+<div class="tones">
+<button data-tone="#14b896" aria-label="Ngọc bích"></button>
+<button data-tone="#2580f4" aria-label="Xanh biển"></button>
+<button data-tone="#8b5cf6" aria-label="Tím"></button>
+<button data-tone="#e15380" aria-label="Hồng"></button>
+<button data-tone="#f58a21" aria-label="Cam"></button>
+<button data-tone="#63788d" aria-label="Xám"></button>
+<label>Tùy chọn <input type="color" id="mrColor" value="#14b896"></label>
+<input id="mrCode" aria-label="Mã màu HEX" maxlength="7" size="8" spellcheck="false">
+<button id="mrReset">Mặc định</button></div></details>
 <h1>Tổng quan mạng</h1>
 <div class="flex"><small>Xiaomi MI-MINI · MT7620</small><span id="status" role="status">Đang đọc dữ liệu…</span></div>
 <div class="metrics">
@@ -56,9 +73,6 @@ details{margin:10px 0}#status{font-size:13px;color:var(--sub)}input{max-width:10
 <p>Padavan-NG · MI-MINI · <a href="/Advanced_System_Info.asp">Thông tin hệ thống</a></p></main>
 <script>
 const el=id=>document.getElementById(id);
-function theme(d){document.body.classList.toggle('dark',d)}
-try{theme((localStorage.mrTheme||'dark')==='dark')}catch(e){}
-el('theme').onclick=()=>{theme(!document.body.classList.contains('dark'));try{localStorage.mrTheme=document.body.className||'light'}catch(e){}};
 let last;
 function update(s){
  const diff=last?s.cpu.total-last.total:0;
@@ -92,4 +106,4 @@ el('make').onclick=()=>{
  });
  el('cmd').value=ok?'[ "$1" = up ] && /sbin/mrqos "$2" '+rows.join(' '):'Kiểm tra IP trùng, định dạng và tốc độ.';
 };
-</script></body></html>
+</script><script src="/mr-theme.js"></script></body></html>

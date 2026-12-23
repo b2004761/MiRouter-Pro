@@ -3,6 +3,8 @@ set -euo pipefail
 python3 tools/prepare.py work
 python3 tools/test.py work
 sh -n src/mrqos
+python3 tests/qos.py
+node --check src/theme.js
 (cd work/trunk && bash build_firmware.sh)
 imgs=(work/trunk/images/*.trx)
 [[ ${#imgs[@]} == 1 && -s ${imgs[0]} ]]
@@ -10,9 +12,11 @@ mkdir -p out
 python3 tools/verify.py "${imgs[0]}" > out/report.json
 cat out/report.json
 offset=$(python3 -c 'import json; print(json.load(open("out/report.json"))["rootfs"])')
-unsquashfs -o "$offset" -d work/check "${imgs[0]}" www sbin/mrqos bin/tc
+unsquashfs -o "$offset" -d work/check "${imgs[0]}" www sbin/mrqos bin/tc usr/sbin/wg
 test -x work/check/sbin/mrqos
 test -x work/check/bin/tc
+test -x work/check/usr/sbin/wg
+test -s work/check/www/mr-theme.js
 test -s work/check/www/mr-status.asp
 grep -q 'MiRouter Pro' work/check/www/MiRouter.asp
 python3 - <<'PY'

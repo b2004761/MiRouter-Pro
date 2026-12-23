@@ -1,0 +1,24 @@
+"""Run the device script against mock commands, without root or network changes."""
+from pathlib import Path
+import tempfile,os,subprocess
+with tempfile.TemporaryDirectory() as folder:
+    p=Path(folder)
+    for name,cmd in {'nvram':'echo "${MODE:-2}"','modprobe':':','tc':'echo tc "$@" >> "$LOG"','iptables':'echo iptables "$@" >> "$LOG"; [ "$3" != -D ]'}.items():
+        tool=p/name
+        tool.write_text('#!/bin/sh\n'+cmd+'\n')
+        tool.chmod(0o755)
+    (p/'eth1').mkdir()
+    (p/'br0').mkdir()
+    script=p/'mock'
+    script.write_text(Path('src/mrqos').read_text().replace('/sys/class/net/',folder+'/'))
+    log=p/'log'
+    def run(*rules,mode='2'):
+        return subprocess.run(['sh',script,'eth1',*rules],env=dict(PATH=folder+':'+os.environ['PATH'],LOG=str(log),MODE=mode),timeout=4).returncode
+    good='192.168.2.5,20000,5000'
+    assert run(good,mode='1') and run(good,good) and run('1.2.3.300,200,200') and run('1.2.3.4,1,10')
+    assert not log.exists()
+    assert not run(good,'192.168.2.6,2000,500')
+    lines=log.read_text()
+    for s in ('dst 192.168.2.5/32','-s 192.168.2.6/32','5000kbit','20000kbit','--set-class 71:11'):
+        assert s in lines
+print('QoS mock tests passed')

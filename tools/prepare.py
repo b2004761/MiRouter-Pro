@@ -23,7 +23,7 @@ def edit(path, before, after):
 h=t/'user/shared/defaults.h'
 for octet in (1,2,244):
     edit(h,f'"192.168.1.{octet}"',f'"192.168.2.{octet}"')
-edit(h,'"GMT0"','"GMT-7"')
+edit(h,'"GMT0"','"UTC-7"')
 d=t/'user/shared/defaults.c'
 for key,a,b in [('telnetd',1,0),('enable_samba',1,0),('upnp_enable_x',1,0),('http_access',0,2),('rt_radio_x',1,0),('wl_radio_x',1,0)]:
     edit(d,f'"{key}", "{a}"',f'"{key}", "{b}"')
@@ -33,6 +33,7 @@ edit(w/'state.js','function show_banner(L3){', '''function show_banner(L3){
  link.id="mrlink";link.href="/MiRouter.asp";link.textContent="MiRouter Pro  /  Tổng quan";
  link.style.cssText="display:block;background:#083445;color:#9ff4cd;text-align:center;padding:8px;font:bold 14px sans-serif";
  document.body.insertBefore(link,document.body.firstChild);
+ var theme=document.createElement('script');theme.src='/mr-theme.js';document.head.appendChild(theme);
  }''')
 dic=t/'user/www/dict/EN.footer'
 vi=dict(line.split('=',1) for line in (src/'vi.txt').read_text().splitlines() if '=' in line)
@@ -59,3 +60,7 @@ section=s[start:end].replace('0x%llx','%llu')
 section=re.sub(r'\b([a-zA-Z][a-zA-Z0-9_]*):',lambda m:'\\"'+m[1]+'\\":',section)
 c.write_text(s[:start]+section+s[end:])
 (w/'mr-status.asp').write_text('<% json_system_status(); %>\n')
+
+shutil.copy(src/'theme.js',w/'mr-theme.js')
+
+edit(w/'state.js','$("footer").innerHTML = footer_code;', '''$("footer").innerHTML = footer_code + '<div style="text-align:center;padding:10px;font-weight:bold">Design by Trường</div>';''')
