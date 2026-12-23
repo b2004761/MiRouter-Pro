@@ -57,7 +57,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/__w/MiRouter-Pro/MiRouter-Pro" -w /__w/MiRouter-Pro/MiRouter-Pro -e DEBIAN_FRONTEND=noninteractive ubuntu:20.04 bash -ec '
             apt-get update -qq
-            apt-get install -y --no-install-recommends git ca-certificates zstd build-essential autoconf automake autopoint libtool libtool-bin pkg-config bison flex gawk gettext texinfo patch libgmp-dev libltdl-dev libmpc-dev libmpfr-dev zlib1g-dev bzip2 xz-utils cpio kmod python3 file wget unzip gcc-multilib libncurses-dev libssl-dev libsqlite3-dev fakeroot rsync libblkid-dev squashfs-tools nodejs gperf python2 cmake xxd
+            apt-get install -y --no-install-recommends git ca-certificates zstd build-essential autoconf automake autopoint libtool libtool-bin pkg-config bison flex gawk gettext texinfo patch libgmp-dev libltdl-dev libmpc-dev libmpfr-dev zlib1g-dev bzip2 xz-utils cpio kmod python3 file wget unzip gcc-multilib libncurses-dev libssl-dev libsqlite3-dev fakeroot rsync libblkid-dev squashfs-tools nodejs gperf python2 cmake xxd sudo
             git config --global --add safe.directory "$PWD"
             git config --global --add safe.directory "$PWD/work"
             bash tools/build.sh "${{ matrix.profile }}"
