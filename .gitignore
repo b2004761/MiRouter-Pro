@@ -7,3 +7,5 @@ out/
 .env*
 MI_MINI_BACKUP/
 __pycache__/
+upstream-main/
+.local/

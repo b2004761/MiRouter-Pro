@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-python3 tools/prepare.py work
+variant=${1:-PRO}
+python3 tools/prepare.py work "$variant"
+python3 tools/localization.py work > work/translation.json
 python3 tools/test.py work
 sh -n src/mrqos
+cc -Wall -Werror tests/rules.c -o work/rules-test
+work/rules-test
 python3 tests/qos.py
 node --check src/theme.js
 node --check src/classic.js
@@ -13,10 +17,14 @@ mkdir -p out
 python3 tools/verify.py "${imgs[0]}" > out/report.json
 cat out/report.json
 offset=$(python3 -c 'import json; print(json.load(open("out/report.json"))["rootfs"])')
-unsquashfs -o "$offset" -d work/check "${imgs[0]}" www sbin/mrqos bin/tc usr/sbin/wg
+unsquashfs -o "$offset" -d work/check "${imgs[0]}"
 test -x work/check/sbin/mrqos
 test -x work/check/bin/tc
-test -x work/check/usr/sbin/wg
+if [[ $variant != LITE ]]; then test -x work/check/usr/sbin/wg; fi
+if [[ $variant == ADVANCED ]]; then find work/check -type f -name openvpn -perm /111 | grep .; fi
+du -ak work/check | sort -rn > out/files-kib.txt
+cp work/translation.json out/
+git log -10 --oneline > out/changes.txt
 test -s work/check/www/mr-theme.js
 grep -q mrClassic work/check/www/bootstrap/css/main.css
 grep -q mrSidebar work/check/www/state.js
@@ -32,7 +40,7 @@ web=pathlib.Path('work/check/www')
 for page in re.findall(r'href="/([\w.-]+\.asp)',(web/'MiRouter.asp').read_text()):
     if not (web/page).is_file(): raise SystemExit('Missing: '+page)
 PY
-cp "${imgs[0]}" out/MiRouter-Pro-1.0-MI-MINI-TEST.trx
+cp "${imgs[0]}" "out/MiRouter-Pro-V2.0-MI-MINI-$variant.trx"
 cp work/trunk/.config out/build.config
 git -C work rev-parse HEAD > out/upstream.txt
 git rev-parse HEAD > out/overlay.txt

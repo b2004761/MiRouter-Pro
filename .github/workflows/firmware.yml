@@ -1,9 +1,14 @@
-name: MiRouter Pro 1.0
+name: MiRouter Pro V2.0
 on:
   push:
     branches: [main]
-    paths: ['tools/**', 'src/**', 'tests/**', '.github/workflows/firmware.yml']
+    paths: ['configs/**', 'tools/**', 'src/**', 'tests/**', '.github/workflows/firmware.yml']
   workflow_dispatch:
+    inputs:
+      profile:
+        type: choice
+        options: [ALL, LITE, PRO, ADVANCED]
+        default: ALL
 permissions:
   contents: read
 concurrency:
@@ -13,6 +18,10 @@ env:
   BASE: a1004d9be44d1b663ba3116f5ca52120b2f40300
 jobs:
   firmware:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(inputs.profile && inputs.profile != 'ALL' && format('["{0}"]', inputs.profile) || '["LITE","PRO","ADVANCED"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
@@ -22,7 +31,7 @@ jobs:
       - name: Build dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends autoconf automake autopoint cmake bison build-essential flex gawk gettext git gperf libtool libtool-bin pkg-config fakeroot kmod cpio doxygen texinfo help2man libncurses-dev zlib1g-dev libsqlite3-dev gcc-multilib curl dos2unix unzip wget locales xxd libltdl-dev libgmp-dev libmpfr-dev libmpc-dev libarchive-tools libblkid-dev ca-certificates zstd libelf-dev rsync libssl-dev python3-docutils xz-utils squashfs-tools
+          sudo apt-get install -y --no-install-recommends autoconf automake autopoint cmake bison build-essential flex gawk gettext git gperf libtool libtool-bin pkg-config fakeroot kmod cpio doxygen texinfo help2man libncurses-dev zlib1g-dev libsqlite3-dev gcc-multilib curl dos2unix unzip wget locales xxd libltdl-dev libgmp-dev libmpfr-dev libmpc-dev libarchive-tools libblkid-dev ca-certificates zstd libelf-dev rsync libssl-dev python3-venv python3-docutils xz-utils squashfs-tools
       - name: Fetch exact Padavan-NG commit
         run: |
           git init work
@@ -41,10 +50,16 @@ jobs:
           sed -i 's|^export CONFIG_TOOLCHAIN_DIR=.*|export CONFIG_TOOLCHAIN_DIR="$PWD/out"|' build_toolchain.sh
           bash build_toolchain.sh
       - name: Build and check MI-MINI
-        run: bash tools/build.sh
+        run: bash tools/build.sh "${{ matrix.profile }}"
+      - name: Browser checks
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.51.0
+          .venv/bin/playwright install --with-deps chromium
+          .venv/bin/python tests/dashboard.py work/check/www
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: MiRouter-Pro-1.0-MI-MINI-TEST-${{ github.run_number }}
+          name: MiRouter-Pro-V2.0-MI-MINI-${{ matrix.profile }}-${{ github.run_number }}
           path: out/
           if-no-files-found: error
           retention-days: 14
