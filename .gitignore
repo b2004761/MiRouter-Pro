@@ -1,0 +1,9 @@
+work/
+out/
+*.bin
+*.trx
+*.md5
+*.pem
+.env*
+MI_MINI_BACKUP/
+__pycache__/
