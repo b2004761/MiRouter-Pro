@@ -1,0 +1,32 @@
+name: MI-MINI 20210203
+on:
+  push:
+    branches: [padavan-20210203]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  BASE: 7ad1b9c5ae6cb75f90dbfe0c8befdfee5993fe8f
+  DEBIAN_FRONTEND: noninteractive
+jobs:
+  compiler:
+    runs-on: ubuntu-24.04
+    container: ubuntu:20.04
+    steps:
+      - run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends git ca-certificates zstd build-essential autoconf automake autopoint libtool pkg-config bison flex gawk gettext texinfo patch libgmp-dev libltdl-dev libmpc-dev libmpfr-dev zlib1g-dev bzip2 xz-utils cpio kmod python3 file wget unzip gcc-multilib
+          git init work
+          git -C work fetch --depth=1 https://github.com/pexcn/padavan.git "$BASE"
+          git -C work checkout --detach FETCH_HEAD
+          test "$(git -C work rev-parse HEAD)" = "$BASE"
+      - uses: actions/cache@v4
+        id: cross
+        with:
+          path: work/toolchain-mipsel/toolchain-3.4.x
+          key: mini-focal-${{ env.BASE }}-v1
+      - if: steps.cross.outputs.cache-hit != 'true'
+        run: |
+          cd work/toolchain-mipsel
+          ./build_toolchain
+          test -x toolchain-3.4.x/bin/mipsel-linux-uclibc-gcc
