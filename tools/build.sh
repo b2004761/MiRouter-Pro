@@ -13,7 +13,7 @@ python3 tests/qos.py
 node --check src/theme.js
 node --check src/history.js
 node --check src/classic.js
-(cd work/trunk && bash build_firmware.sh)
+(cd work/trunk && bash build_firmware)
 imgs=(work/trunk/images/*.trx)
 [[ ${#imgs[@]} == 1 && -s ${imgs[0]} ]]
 mkdir -p out
@@ -23,7 +23,13 @@ offset=$(python3 -c 'import json; print(json.load(open("out/report.json"))["root
 unsquashfs -o "$offset" -d work/check "${imgs[0]}"
 test -x work/check/sbin/mrqos
 test -x work/check/bin/tc
-if [[ $variant != LITE ]]; then test -x work/check/usr/sbin/wg; fi
+grep -Fx 'CONFIG_MTD_STORE_PART_SIZ=0x40000' work/trunk/linux-3.4.x/.config
+grep -Fx 'CONFIG_RT2880_FLASH_16M=y' work/trunk/linux-3.4.x/.config
+if grep -q '^CONFIG_RALINK_MT7620_PLL600=y' work/trunk/linux-3.4.x/.config; then exit 1; fi
+cp work/trunk/linux-3.4.x/.config out/kernel.config
+for mod in rt2860v2_ap mt76x2_ap hw_nat; do
+  find work/check/lib/modules -name "$mod.ko" | grep .
+done
 if [[ $variant == ADVANCED ]]; then find work/check -type f -name openvpn -perm /111 | grep .; fi
 du -ak work/check | sort -rn > out/files-kib.txt
 cp work/translation.json out/
@@ -43,7 +49,7 @@ web=pathlib.Path('work/check/www')
 for page in re.findall(r'href="/([\w.-]+\.asp)',(web/'MiRouter.asp').read_text()):
     if not (web/page).is_file(): raise SystemExit('Missing: '+page)
 PY
-cp "${imgs[0]}" "out/MiRouter-Pro-V2.0-MI-MINI-$variant.trx"
+cp "${imgs[0]}" "out/MiRouter-Pro-V2.0-20210203-MI-MINI-$variant.trx"
 cp work/trunk/.config out/build.config
 git -C work rev-parse HEAD > out/upstream.txt
 git rev-parse HEAD > out/overlay.txt

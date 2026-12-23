@@ -1,33 +1,39 @@
-"""Apply the MI-MINI overlay to an unmodified pinned Padavan-NG checkout."""
+"""Apply the MI-MINI overlay to an unmodified pinned Padavan 20210203 checkout."""
 from pathlib import Path
 import sys, re, shutil
 src = Path(__file__).resolve().parents[1]/'src'
 t = Path(sys.argv[1]).resolve()/'trunk'
 w = t/'user/www/n56u_ribbon_fixed'
-board = t/'configs/boards/XIAOMI/MI-MINI'
-parts = re.findall(r'name:\s*"(\w+)",\s*offset:\s*(0x\w+),\s*size:\s*(0x\w+)',(board/'partitions.config').read_text())
-if [(k,int(o,16),int(s,16)) for k,o,s in parts] != [
- ('Bootloader',0,196608),('Config',196608,65536),('Factory',262144,65536),
- ('Firmware',327680,16187392),('Storage',16515072,262144)]:
-    sys.exit("Unexpected flash layout")
+board=t/'configs/boards/MI-MINI'
+kernel=board/'kernel-3.4.x.config'
+flash=(t/'linux-3.4.x/drivers/mtd/ralink/ralink-flash-map.h').read_text()
+for key,size in [('BOOT',0x30000),('CONFIG',65536),('FACTORY',65536)]:
+    if int(re.search(r'MTD_'+key+r'_PART_SIZE\s+(0x\w+)',flash)[1],16)!=size:
+        sys.exit('Unexpected flash layout')
+if 'CONFIG_RT2880_FLASH_16M=y' not in kernel.read_text() or 'BOARD_MIMINI' not in (board/'board.mk').read_text():
+    sys.exit('Wrong board')
 variant = sys.argv[2] if len(sys.argv)>2 else "PRO"
 if variant not in ("LITE","PRO","ADVANCED"): sys.exit("Unknown profile")
 profile = (src.parent/"configs"/(variant.lower()+".config")).read_text()
-template = (t/'configs/templates/XIAOMI/mi-mini.config').read_text()
+template = (t/'configs/templates/MI-MINI.config').read_text()
 for item in profile.splitlines():
+    if item.startswith('CONFIG_TOOLCHAIN_DIR='): continue
     if item and item not in template.splitlines() and '#'+item not in template.splitlines():
         sys.exit('Unsupported option: '+item)
-(t/'.config').write_text(profile)
+(t/'.config').write_text(profile.replace('@TOOLCHAIN@',str(t.parent/'toolchain-mipsel')))
 def edit(path, before, after):
     s=path.read_text()
     if s.count(before)!=1: sys.exit(f'Unexpected {path} lookup {before}')
     path.write_text(s.replace(before,after))
+edit(kernel,'CONFIG_MTD_STORE_PART_SIZ=0x80000','CONFIG_MTD_STORE_PART_SIZ=0x40000')
+edit(kernel,'CONFIG_RALINK_MT7620_PLL600=y','# CONFIG_RALINK_MT7620_PLL600 is not set')
 h=t/'user/shared/defaults.h'
-for octet in (1,2,244):
+for octet in (1,100,244):
     edit(h,f'"192.168.1.{octet}"',f'"192.168.2.{octet}"')
-edit(h,'"GMT0"','"UTC-7"')
+edit(h,'"CST-8"','"UTC-7"')
 d=t/'user/shared/defaults.c'
-for key,a,b in [('telnetd',1,0),('enable_samba',1,0),('upnp_enable_x',1,0),('http_access',0,2),('rt_radio_x',1,0),('wl_radio_x',1,0)]:
+edit(d,'"preferred_lang", "CN"','"preferred_lang", "EN"')
+for key,a,b in [('upnp_enable_x',1,0),('http_access',0,2),('rt_radio_x',1,0),('wl_radio_x',1,0)]:
     edit(d,f'"{key}", "{a}"',f'"{key}", "{b}"')
 edit(w/'state.js','function show_banner(L3){', (src/'classic.js').read_text()+'\nfunction show_banner(L3){\n mrBanner();')
 edit(w/'state.js','$("subMenu").innerHTML = menu2_code;', '$("subMenu").innerHTML = menu2_code; mrSidebar();')
@@ -38,12 +44,13 @@ for page in w.glob('*.asp'):
 with (w/'bootstrap/css/main.css').open('a') as css:
     css.write('\n'+(src/'classic.css').read_text())
 dic=t/'user/www/dict/EN.footer'
+edit(dic.with_name('EN.header'),'LANG_EN=English','LANG_EN=Tiếng Việt')
 vi=dict(line.split('=',1) for line in (src/'vi.txt').read_text().splitlines() if '=' in line)
 lines=dic.read_text().splitlines()
 missing=vi.keys()-{s.split('=')[0] for s in lines}
-if missing: sys.exit(str(missing))
+for key in missing: del vi[key]
 dic.write_text('\n'.join(k+'='+vi[k] if (k:=s.partition('=')[0]) in vi else s for s in lines)+'\n')
-edit(t/'user/www/Makefile','Web_Title=ZVMODELVZ Wireless Router','Web_Title=MiRouter Pro V2.0')
+edit(dic,'Web_Title=ZVMODELVZ Wireless Router','Web_Title=MiRouter Pro V2.0')
 ui=(src/'MiRouter.asp').read_text()
 for page in re.findall(r'href="/([\w.-]+\.asp)',ui):
     if not (w/page).is_file(): sys.exit('Missing page '+page)
@@ -51,7 +58,7 @@ shutil.copy(src/'MiRouter.asp',w)
 shutil.copy(src/'mrqos',t/'user/rc')
 (t/'user/rc/mrqos').chmod(0o755)
 edit(t/'user/rc/Makefile','romfs:\n','romfs:\n\t$(ROMFSINST) $(ROOTDIR)/user/rc/mrqos /sbin/mrqos\n')
-edit(t/'build_firmware.sh','\nmake dep\n','\nmake dep || exit 1\n')
+edit(t/'build_firmware','\nmake dep\n','\nmake dep || exit 1\n')
 print('MI-MINI partition layout verified. Vietnamese strings:',len(vi))
 # Return valid JSON while retaining the JS object consumed by the native UI.
 c=t/'user/httpd/web_ex.c'
@@ -104,11 +111,20 @@ if text.count(schedule)!=3: sys.exit('Unexpected polling code')
 state.write_text(text.replace(schedule,'mrSchedule();'))
 
 radio=t/'user/httpd/ralink.c'
-edit(radio,'#define SSURV_LINE_LEN_MIN', (src/'survey.h').read_text()+'\n#define SSURV_LINE_LEN_MIN')
-edit(radio,'char site_signal[10];','char site_signal[10], security[24], phy_mode[10];')
-edit(radio,"line_len = (int)(strchr(sp, '\\n') - sp);",
-     "char *end = strchr(sp, '\\n');\n\t\t\tif (!end) break;\n\t\t\tline_len = (int)(end - sp);")
-edit(radio,'// Signal\n\t\t\tcopy_field(site_signal,',
-     'mr_scan_fields(site_line, pos, security, phy_mode);\n\t\t\tcopy_field(site_signal,')
-edit(radio,r'[\"%s\", \"%s\", \"%s\", \"%s\"]", ssid_str, site_bssid, site_channel, site_signal);',
-     r'[\"%s\", \"%s\", \"%s\", \"%s\", \"%s\", \"%s\"]", ssid_str, site_bssid, site_channel, site_signal, security, phy_mode);')
+helper="""static void copy_field(char *dst, const char *line, int start, int width)
+{
+    memcpy(dst, line + start, width);
+    dst[width] = 0;
+    trim_r(dst);
+}
+"""
+edit(radio,'#define SSURV_LINE_LEN\t',helper+(src/'survey.h').read_text().replace('pos + 9, 9','pos + 9, 7')+'\n#define SSURV_LINE_LEN\t')
+s=radio.read_text()
+for before,after in [
+    ('char site_signal[10];','char site_signal[10], security[24], phy_mode[10];'),
+    ('memcpy(site_signal, sp+80, 9);','memcpy(site_signal, sp+80, 9);\n\t\t\tmr_scan_fields(sp, 80, security, phy_mode);'),
+    (r'\"%s\"]", ssid_str, trim_r(site_bssid), trim_r(site_chnl), trim_r(site_signal));',
+     r'\"%s\", \"%s\", \"%s\"]", ssid_str, trim_r(site_bssid), trim_r(site_chnl), trim_r(site_signal), security, phy_mode);')]:
+    if s.count(before)!=2: sys.exit('Survey mismatch '+before)
+    s=s.replace(before,after)
+radio.write_text(s)

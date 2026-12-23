@@ -30,3 +30,50 @@ jobs:
           cd work/toolchain-mipsel
           ./build_toolchain
           test -x toolchain-3.4.x/bin/mipsel-linux-uclibc-gcc
+  firmware:
+    needs: compiler
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [LITE, PRO, ADVANCED]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch pinned source
+        run: |
+          git init work
+          git -C work fetch --depth=1 https://github.com/pexcn/padavan.git "$BASE"
+          git -C work checkout --detach FETCH_HEAD
+          test "$(git -C work rev-parse HEAD)" = "$BASE"
+      - uses: actions/cache/restore@v4
+        with:
+          path: work/toolchain-mipsel/toolchain-3.4.x
+          key: mini-focal-${{ env.BASE }}-v1
+          fail-on-cache-miss: true
+      - name: Build and verify MI-MINI
+        run: |
+          docker run --rm -v "$PWD:/__w/MiRouter-Pro/MiRouter-Pro" -w /__w/MiRouter-Pro/MiRouter-Pro -e DEBIAN_FRONTEND=noninteractive ubuntu:20.04 bash -ec '
+            apt-get update -qq
+            apt-get install -y --no-install-recommends git ca-certificates zstd build-essential autoconf automake autopoint libtool libtool-bin pkg-config bison flex gawk gettext texinfo patch libgmp-dev libltdl-dev libmpc-dev libmpfr-dev zlib1g-dev bzip2 xz-utils cpio kmod python3 file wget unzip gcc-multilib libncurses-dev libssl-dev libsqlite3-dev fakeroot rsync libblkid-dev squashfs-tools nodejs gperf python2 cmake xxd
+            git config --global --add safe.directory "$PWD"
+            git config --global --add safe.directory "$PWD/work"
+            bash tools/build.sh "${{ matrix.profile }}"
+          '
+      - name: Vietnamese WebUI and Playwright
+        run: |
+          grep -F "LANG_EN=Tiếng Việt" work/check/www/EN.dict
+          grep -F "menu1=Bản đồ mạng" work/check/www/EN.dict
+          grep -F "Giao diện và cá nhân hóa" work/check/www/MiRouter.asp
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.51.0
+          .venv/bin/playwright install --with-deps chromium
+          .venv/bin/python tests/dashboard.py work/check/www
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: MiRouter-Pro-20210203-MI-MINI-${{ matrix.profile }}-${{ github.run_number }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 14

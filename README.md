@@ -1,3 +1,13 @@
+# MiRouter Pro V2.0 · MI-MINI · Padavan 20210203
+
+Nhánh thử nghiệm riêng dựa trên [pexcn/padavan](https://github.com/pexcn/padavan/tree/7ad1b9c5ae6cb75f90dbfe0c8befdfee5993fe8f). Dùng workflow legacy.yml. Cấu hình mới dùng tiếng Việt qua EN.dict, LAN 192.168.2.1 và tắt hai radio khi khởi tạo. Cấu hình đã lưu có thể khác. Thiết lập lần đầu qua LAN cách ly, đổi mật khẩu và đặt khóa WiFi trước khi bật mạng. Chưa có thử nghiệm phần cứng hoặc xác minh truy cập cứu hộ.
+
+Giữ Storage 256 KiB và bỏ PLL600 của template. LITE có QoS, PRO bổ sung USB, Samba, FTP, SFTP. ADVANCED thêm OpenVPN. Nền này không có WireGuard. Không dùng ảnh khác model. Xem hướng dẫn [sao lưu và phục hồi](docs/FLASH_LAYOUT.md).
+
+Phần dưới và báo cáo V2 cũ mô tả nhánh Padavan-NG, không áp dụng cho kết quả build 20210203.
+
+---
+
 # MiRouter Pro V2.0 · Xiaomi MI-MINI
 
 **Design by Trường**
