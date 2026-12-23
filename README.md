@@ -6,9 +6,11 @@
 
 Bản thử nghiệm cho Xiaomi Mi WiFi Mini, MT7620, RAM 128 MiB, Flash 16 MiB. Chưa xác nhận khởi động trên thiết bị thật. Không dùng cho Mi Nano, Mi 3, Mi 4A hoặc bản có sơ đồ flash khác.
 
-![Bảng điều khiển ở chế độ tối, dùng dữ liệu mô phỏng](docs/preview.jpg)
+![Cài đặt WiFi theo phong cách Padavan, dùng dữ liệu mô phỏng](docs/preview.jpg)
 
-Ảnh minh họa dùng số liệu mẫu. Trang quản trị thật đọc CPU, RAM, thời gian chạy và trạng thái hai băng tần từ router mỗi 4 giây.
+Ảnh minh họa dùng số liệu mẫu. Thanh trạng thái gốc của Padavan hiển thị CPU, RAM, thời gian chạy và hai băng tần. Mở WiFi 2.4 GHz hoặc 5 GHz từ danh mục. Biểu mẫu gửi thiết lập qua cơ chế gốc của Padavan. Trên điện thoại, nhấn Danh mục quản trị để mở menu.
+
+[Xem bản điện thoại](docs/mobile.jpg) · [Tùy chọn màu](docs/colors.jpg)
 
 ## Biên dịch
 
@@ -27,8 +29,8 @@ Kho chứa phần tùy chỉnh và công cụ tái tạo. Actions lấy [Padavan
 ## Phạm vi và cách dùng
 
 - Khi dùng cấu hình mặc định mới, kết nối qua dây LAN, tách WAN và không nối thiết bị khác. Địa chỉ quản trị là 192.168.2.1, tài khoản mặc định của Padavan là admin/admin. Đổi mật khẩu quản trị ngay. Đặt mã vùng phù hợp, bảo mật WPA2-AES và khóa WiFi riêng trước khi bật từng băng tần. WiFi, Telnet, UPnP và chia sẻ Samba mặc định tắt. Cấu hình cũ còn lưu có thể thay đổi các giá trị này.
-- Chọn **MiRouter Pro / Tổng quan** hoặc mở [MiRouter.asp](http://192.168.2.1/MiRouter.asp). Dùng **Màu giao diện** để chọn một trong sáu màu, dùng bộ chọn màu, nhập #RRGGBB hoặc khôi phục mặc định. Sáng/tối áp dụng trên bảng tổng quan. Màu nhấn cũng áp dụng cho các trang Padavan dùng thanh điều hướng chung. Tùy chọn lưu theo trình duyệt và địa chỉ web.
-- Bảng tổng quan và 252 chuỗi giao diện có tiếng Việt. Một số trang chuyên sâu và trợ giúp của Padavan còn tiếng Anh.
+- Chọn **Giao diện và tiện ích** ở menu trái hoặc mở [MiRouter.asp](http://192.168.2.1/MiRouter.asp). Dùng **Màu giao diện** để chọn một trong sáu màu, dùng bộ chọn màu, nhập #RRGGBB hoặc khôi phục mặc định. Sáng/tối áp dụng trong khu vực tiện ích. Màu nhấn cũng áp dụng cho các trang Padavan dùng thanh điều hướng chung. Tùy chọn lưu theo trình duyệt và địa chỉ web.
+- Phần tiện ích và 275 chuỗi giao diện có tiếng Việt. Một số trang chuyên sâu và trợ giúp của Padavan còn tiếng Anh.
 - Chọn Router hoặc AP trong Chế độ hoạt động. Dùng Cầu nối/AP Client trên băng tần mong muốn để thu sóng. WISP phụ thuộc chế độ AP Client và lựa chọn WAN. Thiết lập giờ phát sóng trong WiFi của từng băng tần. Tránh tạo vòng lặp khi đang nối dây LAN.
 - Để tự kết nối lại, chọn giám sát Internet liên tục, khai báo máy chủ kiểm tra phù hợp và chọn Kết nối lại WAN khi mất mạng. Theo dõi lưu lượng thực tế và thiết bị ở Bản đồ mạng. Có lọc MAC, USB, SMB, FTP, SSH và WireGuard qua các mục gốc. Các dịch vụ cần cấu hình riêng. Không mở quản trị từ WAN.
 - Mục DNS tạo cấu hình dnsmasq cho AdGuard DNS, Cloudflare hoặc Google. Chỉ AdGuard trong ba cấu hình này nhằm lọc quảng cáo. Kiểm tra xung đột với máy chủ DNS đã đặt và các thiết bị dùng DNS riêng. Lịch khởi động lại dùng Cron theo giờ router. Các công cụ này tạo văn bản để người quản trị xem và dán vào trang tương ứng.
@@ -53,5 +55,5 @@ Giữ riêng bản sao lưu gốc. Không đưa file dump, khóa VPN hay cấu h
 
 - Xem các bước cài đặt Ubuntu 24.04 và dựng toolchain trong .github/workflows/firmware.yml. Dùng bản checkout sạch ở work. Chạy bash tools/build.sh từ thư mục dự án sau khi đã dựng toolchain. Script biến đổi cây work tại chỗ.
 - Chạy python3 tools/test.py work để thử header và lỗi dữ liệu với mkimage. Chạy python3 tests/qos.py để mô phỏng lệnh tc và iptables trong thư mục tạm.
-- Để kiểm tra trang quản trị với dữ liệu mô phỏng, cài Playwright bằng python3 -m pip install playwright rồi python3 -m playwright install chromium và chạy python3 tests/dashboard.py.
+- Để kiểm tra trang quản trị với dữ liệu mô phỏng, cài Playwright bằng python3 -m pip install playwright rồi python3 -m playwright install chromium và chạy python3 tests/dashboard.py work/check/www.
 - Trên router thử nghiệm, kiểm tra khởi động, DHCP, LAN, WAN, hai radio, WiFi khách, USB, lưu cấu hình, QoS hai chiều, kết nối lại WAN và VPN. Ghi lại phiên bản và kết quả riêng. Chưa có kết quả thử phần cứng trong dự án.

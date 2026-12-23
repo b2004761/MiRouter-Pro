@@ -27,14 +27,14 @@ edit(h,'"GMT0"','"UTC-7"')
 d=t/'user/shared/defaults.c'
 for key,a,b in [('telnetd',1,0),('enable_samba',1,0),('upnp_enable_x',1,0),('http_access',0,2),('rt_radio_x',1,0),('wl_radio_x',1,0)]:
     edit(d,f'"{key}", "{a}"',f'"{key}", "{b}"')
-edit(w/'state.js','function show_banner(L3){', '''function show_banner(L3){
- if(!document.getElementById("mrlink") && window.top===window){
- var link=document.createElement("a");
- link.id="mrlink";link.href="/MiRouter.asp";link.textContent="MiRouter Pro  /  Tổng quan";
- link.style.cssText="display:block;background:#083445;color:#9ff4cd;text-align:center;padding:8px;font:bold 14px sans-serif";
- document.body.insertBefore(link,document.body.firstChild);
- var theme=document.createElement('script');theme.src='/mr-theme.js';document.head.appendChild(theme);
- }''')
+edit(w/'state.js','function show_banner(L3){', (src/'classic.js').read_text()+'\nfunction show_banner(L3){\n mrBanner();')
+edit(w/'state.js','$("subMenu").innerHTML = menu2_code;', '$("subMenu").innerHTML = menu2_code; mrSidebar();')
+for page in w.glob('*.asp'):
+    text=page.read_text(errors='surrogateescape')
+    if '/state.js' in text and '</head>' in text and 'name="viewport"' not in text:
+        page.write_text(text.replace('</head>', '<meta name="viewport" content="width=device-width, initial-scale=1">\n</head>',1),errors='surrogateescape')
+with (w/'bootstrap/css/main.css').open('a') as css:
+    css.write('\n'+(src/'classic.css').read_text())
 dic=t/'user/www/dict/EN.footer'
 vi=dict(line.split('=',1) for line in (src/'vi.txt').read_text().splitlines() if '=' in line)
 lines=dic.read_text().splitlines()

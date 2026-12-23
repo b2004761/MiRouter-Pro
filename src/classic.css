@@ -1,0 +1,77 @@
+/* Shared Padavan shell. Never override radio inputs or hidden configuration rows. */
+:root{--mr:#0088cc;--mr-end:#0044b9;--mr-link:#0069a5}
+body.mrClassic{background:#252525;font-family:Arial,sans-serif;color:#21252a}
+.mrClassic .wrapper{width:960px;max-width:100%;margin:auto}
+.mrClassic #logo{background:none;margin:19px auto 0;width:100%;height:auto;text-align:center}
+.mrClassic #logo a{color:#fff;text-decoration:none;display:inline-flex;gap:8px;align-items:center;line-height:1.1;text-align:left;margin:16px 0 8px}
+.mrClassic #logo b{font-size:23px;letter-spacing:-.7px}
+.mrClassic #logo em{color:#88d9ff;font-style:normal}
+.mrClassic #logo small{display:block;font-size:12px;font-weight:400;color:#cbd4dc;margin-top:6px;letter-spacing:.2px}
+.mrClassic #logo svg{background:#f67517;padding:6px;border-radius:12px}
+.mrClassic #TopBanner .well,.mrClassic .box.well,.mrClassic .side_nav{border-radius:4px;background:#f7f7f7;box-shadow:0 1px 3px #0003}
+.mrClassic #TopBanner .well{height:auto!important;min-height:109px}
+.mrClassic .box.grad_colour_dark_blue h2.box_head,.mrClassic .btn-primary,.mrClassic .side_nav #mainMenu li.active>a{background:linear-gradient(var(--mr),var(--mr-end));color:white;border-color:var(--mr-end);text-shadow:0 -1px #0004}
+.mrClassic .btn-primary:hover{background:var(--mr-end)}
+.mrClassic .side_nav a,.mrClassic #TopBanner a:not(.label),.mrClassic #tabMenu li:not(.active) a{color:var(--mr-link)}
+.mrClassic .side_nav #subMenu a{padding-left:24px}
+.mrClassic #subMenu a[aria-current]{background:#e3eef6;box-shadow:inset 3px 0 var(--mr);color:var(--mr-link)!important}
+.mrClassic #tabMenu .nav-tabs>li>a{padding:8px 10px;line-height:19px}
+.mrClassic #tabMenu .active a{box-shadow:inset 0 2px var(--mr)}
+.mrClassic .box .table th{text-align:left;font-weight:400}
+.mrClassic .box .table tr:hover>th,.mrClassic .box .table tr:hover>td{background-color:#edf4fa}
+.mrClassic input{accent-color:var(--mr)}
+.mrClassic #mrNav{display:none}
+.mrClassic #footer{color:#bec6cd}
+.mrClassic .side_nav #mainMenu li>a:hover,.mrClassic #subMenu a:hover{background:#e1eef7;color:var(--mr-link);text-shadow:none}
+.mrClassic #mainMenu li i{filter:sepia(1) saturate(5) hue-rotate(155deg)}
+.mrClassic #mainMenu .active i{filter:none}
+.mrClassic .mrTools{padding:12px}
+.mrClassic .mrTools details{border-top:1px solid #d6dadd;padding:12px 0}
+.mrClassic .mrTools summary{cursor:pointer;font-weight:bold;color:var(--mr-link)}
+.mrClassic .mrTools p{margin:10px 0}
+.mrClassic .mrTools textarea{width:100%;box-sizing:border-box;height:auto;font:13px monospace;margin:8px 0}
+.mrClassic .mrTools input,.mrClassic .mrTools select{margin-bottom:0;max-width:100%}
+.mrClassic .mrTools .tones,.mrClassic .mrTools label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.mrClassic .mrTools [data-tone]{width:29px;height:29px;border:2px solid white;border-radius:50%}
+.mrClassic .mrTools [aria-pressed=true]{outline:2px solid var(--mr-link)}
+.mrClassic #mrCode{width:76px}
+.mrClassic #mrColor{width:40px;height:28px;padding:0}
+.mrClassic.dark .mrTools{background:#192932;color:#e1edf7}
+.mrClassic.dark .mrTools a,.mrClassic.dark .mrTools summary{color:#9dd7ff}
+@media(max-width:959px){
+.mrClassic .wrapper{width:100%;min-width:0}
+.mrClassic .wrapper .container-fluid{padding:0 9px!important;margin-left:0!important}
+.mrClassic .wrapper .row-fluid>.span3,.mrClassic .wrapper .row-fluid>.span9{width:100%;float:none;margin:0}
+.mrClassic #logo,.mrClassic #logo a{margin:4px 0}
+.mrClassic #logo svg{width:24px;height:24px}
+.mrClassic #logo b{font-size:19px}
+.mrClassic #logo small{font-size:11px;margin-top:2px}
+.mrClassic #TopBanner .container-fluid{padding:0!important}
+.mrClassic #TopBanner{margin-bottom:8px}
+.mrClassic #mrNav{display:block;width:100%;margin:0 0 9px;text-align:left;height:35px}
+.mrClassic .side_nav:not(.mrOpen){display:none}
+.mrClassic .box>.round_bottom{overflow-x:auto}
+.mrClassic .box h2.box_head{height:auto;min-height:32px}
+.mrClassic #tabMenu ul{display:flex;overflow-x:auto;white-space:nowrap}
+.mrClassic #tabMenu li{flex-shrink:0}
+}
+@media(max-width:690px){
+.mrClassic #TopBanner .row-fluid>.span6{width:100%;margin:0 0 5px;float:none}
+.mrClassic #TopBanner .well{min-height:0}
+.mrClassic #TopBanner .table td{height:18px!important;padding:3px}
+.mrClassic #TopBanner table td:first-child{width:45%}
+.mrClassic .mrRadio .table>tbody>tr>th,.mrClassic .mrRadio .table>tbody>tr>td{display:block;box-sizing:border-box;width:100%!important;padding:7px 10px}
+.mrClassic .mrRadio .table>tbody>tr>td{border-top:0;padding-top:2px}
+.mrClassic .mrRadio .table>tbody>tr>th{font-weight:bold}
+.mrClassic .mrRadio input,.mrClassic .mrRadio select{max-width:95%}
+.mrClassic .mrRadio .table .checkbox.inline{margin:0 6px 0 0}
+.mrClassic .mrRadio .btn-primary{height:36px;width:100%!important}
+}
+.mrClassic .mrTools label{color:inherit}
+.mrClassic .mrTools .tones button[aria-pressed=true]{outline:2px solid currentColor}
+.mrClassic.dark .mrTools .tones button[aria-pressed=true]{outline-color:#fff}
+.mrClassic #mainMenu li:nth-child(2) i{filter:sepia(1) saturate(6) hue-rotate(315deg)}
+.mrClassic #mainMenu li:nth-child(3) i{filter:sepia(1) saturate(5) hue-rotate(55deg)}
+.mrClassic #mainMenu li:nth-child(4) i{filter:sepia(1) saturate(6) hue-rotate(190deg)}
+.mrClassic #mainMenu #option7 i{filter:sepia(1) saturate(6) hue-rotate(245deg)}
+@media(max-width:690px){.mrClassic #tabMenu ul{flex-wrap:wrap;white-space:normal}.mrClassic #tabMenu .nav-tabs>li>a{padding:8px;font-size:12px}}

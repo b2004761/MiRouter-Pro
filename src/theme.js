@@ -3,20 +3,22 @@
   function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   var custom=document.getElementById('mrColor'),style=document.createElement('style');
   document.head.appendChild(style);
-  var mode=read('mrTheme','dark'),color=read('mrColor','#14b896');
+  var mode=read('mrTheme','light'),color=read('mrColor','#0088cc');
   function paint(hex){
-    if(!/^#[0-9a-f]{6}$/i.test(hex))hex='#14b896';
+    if(!/^#[0-9a-f]{6}$/i.test(hex))hex='#0088cc';
     color=hex;
     var rgb=hex.match(/\w\w/g).map(function(v){return parseInt(v,16)});
     function mix(base,amount){
       return 'rgb('+rgb.map(function(v){return Math.round(v*(1-amount)+base*amount)}).join(',')+')'
     }
-    var deep=mix(0,.64),pale=mix(255,.64),dark=mode==='dark';
-    style.textContent='#mrlink,.btn-primary,.nav-list>.active>a,.box-header,.box-header h2{background:'+deep+'!important;color:white!important;text-shadow:none!important}'+
-      '#mrlink{border-bottom:3px solid '+color+'} .nav-tabs>.active>a{border-top:3px solid '+color+'!important}'+
-      '.metrics{background:linear-gradient(120deg,'+deep+',#0b2431)} .metrics b{color:'+pale+'}'+
-      'main#mrMain{--accent:'+(dark?pale:mix(0,.54))+'} #mrMain section{border-top:3px solid '+color+'} #mrMain strong{color:var(--accent)}'+
-      '#mrMain :focus-visible{outline:3px solid var(--accent)}';
+    var classic=color==='#0088cc';
+    var root=document.documentElement.style;
+    var luma=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114;
+    root.setProperty('--mr',classic?color:mix(0,Math.max(0,1-127/Math.max(1,luma))));
+    root.setProperty('--mr-end',classic?'#0044bd':mix(0,Math.max(.32,1-88/Math.max(1,luma))));
+    root.setProperty('--mr-link',classic?'#00659b':mix(0,Math.max(.22,1-90/Math.max(1,luma))));
+    var dark=mode==='dark';
+    style.textContent='.mrClassic :focus-visible{outline:2px solid var(--mr);outline-offset:2px}';
     if(!custom)return;
     document.body.classList.toggle('dark',dark);
     custom.value=color;
@@ -38,10 +40,10 @@
       else this.value=color;
     };
     document.getElementById('theme').onclick=function(){mode=mode==='dark'?'light':'dark';save('mrTheme',mode);paint(color)};
-    document.getElementById('mrReset').onclick=function(){mode='dark';save('mrTheme',mode);choose('#14b896')};
+    document.getElementById('mrReset').onclick=function(){mode='light';save('mrTheme',mode);choose('#0088cc')};
   }
   paint(color);
   window.addEventListener('storage',function(e){
-    if(e.key==='mrColor'||e.key==='mrTheme'){mode=read('mrTheme','dark');paint(read('mrColor','#14b896'))}
+    if(e.key==='mrColor'||e.key==='mrTheme'){mode=read('mrTheme','light');paint(read('mrColor','#0088cc'))}
   });
 })();
