@@ -99,10 +99,10 @@ wan=w/'Advanced_WAN_Content.asp'
 edit(wan,'<tr id="row_wan_dns1">',(src/'dns.html').read_text()+'<tr id="row_wan_dns1">')
 edit(wan,'<tr id="row_wan_dns1">',(src/'limits.html').read_text()+'<tr id="row_wan_dns1">')
 edit(wan,'function applyRule(){','function applyRule(){\n if(!mrValidate())return;')
-edit(d,'{ "wan_dns1_x", "" }','{ "mr_rules", "" },\n\t{ "wan_dns1_x", "" }')
-edit(t/'user/httpd/variables.c','{"wan_dns1_x",','{"mr_rules", "", NULL, EVM_RESTART_WAN},\n\t\t\t{"wan_dns1_x",')
+edit(d,'{ "wan_dns1_x", "" }','{ "mr_paused", "0" },\n\t{ "mr_rules", "" },\n\t{ "wan_dns1_x", "" }')
+edit(t/'user/httpd/variables.c','{"wan_dns1_x",','{"mr_paused", "", NULL, EVM_RESTART_WAN},\n\t\t\t{"mr_rules", "", NULL, EVM_RESTART_WAN},\n\t\t\t{"wan_dns1_x",')
 edit(c,'static void\nvalidate_cgi(', (src/'rules.h').read_text()+'\nstatic void\nvalidate_cgi(')
-guard='if (!strcmp(v->name, "mr_rules") && !mr_valid_rules(value)) continue;'
+guard='if (!strcmp(v->name, "mr_paused") && strcmp(value, "0") && strcmp(value, "1")) continue; if (!strcmp(v->name, "mr_rules") && !mr_valid_rules(value)) continue;'
 edit(c,'\t\t\t\tnvram_set(v->name, value);','\t\t\t{\n\t\t\t\t'+guard+'\n\t\t\t\tnvram_set(v->name, value);\n\t\t\t}')
 edit(c,'\t\t/* check NVRAM value is changed */','\t\t'+guard+'\n\t\t/* check NVRAM value is changed */')
 net=t/'user/rc/net_wan.c'

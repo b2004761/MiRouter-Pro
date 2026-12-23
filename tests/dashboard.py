@@ -110,6 +110,14 @@ with sync_playwright() as p:
         page.fill('#mrRows','192.168.2.5,6000,900')
         assert page.evaluate('mrValidate()')
         assert page.evaluate("new FormData(document.form).get('mr_rules')")=='192.168.2.5,6000,900'
+        page.click('#mrFast')
+        assert page.evaluate('mrValidate()')
+        assert page.evaluate("new FormData(document.form).get('hw_nat_mode')")=='4'
+        assert page.evaluate("new FormData(document.form).get('mr_paused')")=='1'
+        assert page.input_value('#mrRows')=='192.168.2.5,6000,900'
+        page.click('#mrLimit')
+        assert page.input_value('[name=hw_nat_mode]')=='2'
+        assert page.input_value('[name=mr_paused]')=='0'
         page.fill('#mrRows','192.168.2.5,6000,900;echo')
         assert not page.evaluate('mrValidate()')
         assert not errors,errors

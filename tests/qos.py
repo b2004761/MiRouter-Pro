@@ -17,6 +17,7 @@ with tempfile.TemporaryDirectory() as folder:
         return subprocess.run(['sh',script,'eth1',*rules],env=dict(PATH=folder+':'+os.environ['PATH'],LOG=str(log),MODE=mode),timeout=4).returncode
     good='192.168.2.5,20000,5000'
     assert run(good,mode='1') and run(good,good) and run('1.2.3.300,200,200') and run('1.2.3.4,1,10')
+    assert not run('--up',mode='1')
     assert not log.exists()
     assert not run(good,'192.168.2.6,2000,500')
     assert not run('--down')

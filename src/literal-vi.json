@@ -98,9 +98,9 @@
   "11ac only (*)": "Chỉ 11ac (*)",
   "DHCP or Static": "DHCP hoặc IP tĩnh",
   "ZeroConf (169.254.*.*)": "ZeroConf (169.254.*.)",
-  "Offload TCP/UDP for LAN": "Tăng tốc TCP/UDP cho LAN",
-  "Offload TCP/UDP for LAN/WLAN": "Tăng tốc TCP/UDP cho LAN/WLAN",
-  "Disable (Slow)": "Tắt (chậm hơn)",
+  "Offload TCP/UDP for LAN": "TCP/UDP qua LAN",
+  "Offload TCP/UDP for LAN/WLAN": "TCP/UDP qua LAN và WiFi",
+  "Disable (Slow)": "Tắt tăng tốc phần cứng",
   "No Encryption": "Không mã hóa",
   "Vendor Class Identifier:": "Nhận diện lớp nhà cung cấp:",
   "Static IP": "IP tĩnh",
@@ -188,5 +188,7 @@
   "Del Folder": "Xóa thư mục",
   "Mod New Account": "Sửa tài khoản",
   "Rename Folder": "Đổi tên thư mục",
-  "Wake-on-LAN": "Đánh thức qua LAN"
+  "Wake-on-LAN": "Đánh thức qua LAN",
+  "Offload TCP for LAN": "TCP qua LAN",
+  "Offload TCP for LAN/WLAN": "TCP qua LAN và WiFi"
 }

@@ -43,7 +43,7 @@
 <label>Tùy chọn <input type="color" id="mrColor" value="#0088cc"></label>
 <input id="mrCode" aria-label="Mã màu HEX" maxlength="7" size="8" spellcheck="false">
 <button class="btn" id="mrReset">Mặc định</button></div></details>
-<p><a href="/Advanced_WAN_Content.asp#mrLimits">Cấu hình QoS và DNS trên trang WAN</a></p>
+<p><a href="/Advanced_WAN_Content.asp#mrLimits">Tốc độ mạng, QoS và DNS</a></p>
 <details><summary>DNS và chặn quảng cáo</summary>
 <p>Chọn nhà cung cấp DNS. Các truy vấn sẽ gửi đến dịch vụ đã chọn. Dán khối sau vào cấu hình dnsmasq tại <a href="/Advanced_DHCP_Content.asp">DHCP</a> và áp dụng. Xóa khối để hoàn tác. Thiết bị dùng DNS riêng có thể bỏ qua bộ lọc.</p>
 <select id="dns" aria-label="DNS"><option value="94.140.14.14 94.140.15.15">AdGuard DNS · lọc quảng cáo</option><option value="1.1.1.1 1.0.0.1">Cloudflare</option><option value="8.8.8.8 8.8.4.4">Google</option></select>

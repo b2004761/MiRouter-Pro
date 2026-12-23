@@ -1,7 +1,7 @@
 var mrHistory=[];
 function mrInterval(){
  var interval=document.getElementById('mrInterval');
- return interval ? Number(interval.value)*1000 : 2000;
+ return interval ? Number(interval.value)*1000 : 5000;
 }
 function mrSchedule(){
  clearTimeout(id_system_info);

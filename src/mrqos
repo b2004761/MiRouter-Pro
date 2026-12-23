@@ -18,6 +18,7 @@ case "${1:-}" in
    exit 0;;
  --up)
    if [ -f /tmp/mrqos.active ]; then "$0" "$wan" --down; fi
+   [ "$(nvram get mr_paused)" != 1 ] || exit 0
    rules=$(nvram get mr_rules)
    [ -n "$rules" ] || exit 0
    set -f
