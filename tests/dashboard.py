@@ -87,6 +87,11 @@ with sync_playwright() as p:
         assert not errors,errors
         for suffix,prefix in [('2g','rt'),('','wl')]:
             page.goto('http://mock/Advanced_WMode'+suffix+'_Content.asp')
+            assert page.locator('#logo').evaluate("el=>getComputedStyle(el).backgroundImage")=='none'
+            assert page.locator('#tabMenu ul').evaluate("el=>new Set(Array.from(el.children,x=>x.offsetTop)).size==="+("2" if width<=600 else "1"))
+            assert 'Tên WiFi nguồn' in page.locator('body').text_content()
+            if os.getenv('SCREEN') and not suffix:
+                page.screenshot(path=os.environ['SCREEN']+'/wifi27-'+str(width)+'.png',full_page=True)
             page.click('.mrAssist button')
             first=page.locator('#mrNetworks button').first
             assert 'WPA2PSK/AES' in first.inner_text()

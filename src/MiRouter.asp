@@ -7,7 +7,7 @@
 <script src="/jquery.js"></script><script src="/bootstrap/js/bootstrap.min.js"></script>
 <script src="/state.js"></script><script src="/general.js"></script><script src="/popup.js"></script>
 <script>var $j=jQuery.noConflict();function initial(){show_banner(0);show_menu(0,0,0);show_footer();}</script>
-</head><body onload="initial()" onunload="unload_body()">
+<link rel="stylesheet" href="/mr-2027.css"></head><body onload="initial()" onunload="unload_body()">
 <div class="wrapper">
 <div class="container-fluid" style="padding-right:0"><div class="row-fluid">
 <div class="span3"><center><div id="logo"></div></center></div>

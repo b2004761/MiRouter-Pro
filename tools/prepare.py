@@ -41,8 +41,13 @@ for page in w.glob('*.asp'):
     text=page.read_text(errors='surrogateescape')
     if '/state.js' in text and '</head>' in text and 'name="viewport"' not in text:
         page.write_text(text.replace('</head>', '<meta name="viewport" content="width=device-width, initial-scale=1">\n</head>',1),errors='surrogateescape')
-with (w/'bootstrap/css/main.css').open('a') as css:
-    css.write('\n'+(src/'classic.css').read_text())
+edit(w/'bootstrap/css/main.css','background-image: url("/bootstrap/img/asus_logo.png");','background-image: none;')
+shutil.copy(src/'classic.css', w/'mr-2027.css')
+for page in w.rglob('*.asp'):
+    text=page.read_text(errors='surrogateescape')
+    if '/state.js' in text and '</head>' in text:
+        text=text.replace('</head>', '<link rel="stylesheet" href="/mr-2027.css">\n</head>',1)
+        page.write_text(text,errors='surrogateescape')
 dic=t/'user/www/dict/EN.footer'
 edit(dic.with_name('EN.header'),'LANG_EN=English','LANG_EN=Tiếng Việt')
 vi=dict(line.split('=',1) for line in (src/'vi.txt').read_text().splitlines() if '=' in line)
@@ -50,7 +55,8 @@ lines=dic.read_text().splitlines()
 missing=vi.keys()-{s.split('=')[0] for s in lines}
 for key in missing: del vi[key]
 dic.write_text('\n'.join(k+'='+vi[k] if (k:=s.partition('=')[0]) in vi else s for s in lines)+'\n')
-edit(dic,'Web_Title=ZVMODELVZ Wireless Router','Web_Title=MiRouter Pro V2.0')
+untranslated={k for line in lines for k,sep,value in [line.partition('=')] if sep and value.strip() and not vi.get(k)}
+if untranslated: sys.exit('Missing Vietnamese keys: '+str(untranslated))
 ui=(src/'MiRouter.asp').read_text()
 for page in re.findall(r'href="/([\w.-]+\.asp)',ui):
     if not (w/page).is_file(): sys.exit('Missing page '+page)
@@ -70,14 +76,19 @@ section=re.sub(r'\b([a-zA-Z][a-zA-Z0-9_]*):',lambda m:'\\"'+m[1]+'\\":',section)
 c.write_text(s[:start]+section+s[end:])
 (w/'mr-status.asp').write_text('<% json_system_status(); %>\n')
 
-shutil.copy(src/'theme.js',w/'mr-theme.js')
+# Bundle the theme with state.js so ordinary pages need no extra script request.
+edit(w/'state.js',"var theme=document.createElement('script');\n theme.src='/mr-theme-2027.js';document.head.appendChild(theme);",(src/'theme.js').read_text())
 
 edit(w/'state.js','$("footer").innerHTML = footer_code;', '''$("footer").innerHTML = footer_code + '<div style="text-align:center;padding:10px;font-weight:bold">Design by Trường</div>';''')
 
 for suffix, prefix, band in [('2g','rt','2,4 GHz'),('','wl','5 GHz')]:
     page = w/f'Advanced_WMode{suffix}_Content.asp'
     helper = (src/'repeater.html').read_text().replace('PREFIX',prefix).replace('BAND',band).replace('OTHER','' if suffix else '2g')
-    edit(page,'</h2>','</h2>\n'+helper)
+    text=page.read_text()
+    start=text.index('<div class="alert alert-info"',text.index('id="tabMenu"'))
+    end=text.index('</div>',start)
+    help_html=text[text.index('>',start)+1:end]
+    page.write_text(text[:start]+helper.replace('NATIVE_HELP',help_html)+text[end+6:])
     edit(page,'setTimeout("wds_scan();", 1000);',"""document.getElementById('mrNetworks').textContent='Quét thất bại. Chọn lại chế độ để thử lại.';""")
     edit(page,'success: function(response){\n\t\t\tshowLANIPList();','success: function(response){\n\t\t\tshowLANIPList(); mrNetworks();')
     edit(page,"+show_name+","+$j('<span>').text(show_name).html()+")
@@ -102,6 +113,9 @@ for event in ('up','down'):
     edit(net,original,hook+'\n\t'+original)
 
 state=w/'state.js'
+edit(state,'$("tabMenu").innerHTML = tab_code;', '''$("tabMenu").innerHTML = tab_code;
+        var active=document.querySelector('#tabMenu .active');
+        if(active)active.parentNode.scrollLeft=Math.max(0,active.offsetLeft-active.parentNode.offsetLeft-20);''')
 edit(state,'function get_system_info(){',(src/'history.js').read_text()+'\nfunction get_system_info(){\n if(document.hidden)return;')
 edit(state,'function get_changed_status(){','function get_changed_status(){\n if(document.hidden)return;')
 edit(state,'showSystemInfo(cpu_now,1);','mrSample(cpu_now.busy,sysinfo.ram);\n\tshowSystemInfo(cpu_now,1);')
@@ -128,3 +142,23 @@ for before,after in [
     if s.count(before)!=2: sys.exit('Survey mismatch '+before)
     s=s.replace(before,after)
 radio.write_text(s)
+
+# Translate visible text only. Preserve form values, API names and ASP directives.
+import json
+labels=json.loads((src/'literal-vi.json').read_text())
+def local_label(m):
+    value=m[2]
+    return m[1]+value.replace(value.strip(),labels.get(value.strip(),value.strip()))+m[3]
+patterns=[
+    re.compile(r'(>)([^<>\n]{1,220})(?=<)()'),
+    re.compile(r'((?:placeholder|title|alt)=")([^"<\n]+)(")'),
+    re.compile(r"""((?:alert|confirm|prompt)\(\s*["'])([^"'\n]+)(["'])""")]
+for page in w.rglob('*'):
+    if page.suffix not in ('.asp','.htm','.html','.js') or 'bootstrap' in page.parts or page.stat().st_size>150000:
+        continue
+    original=page.read_text(errors='surrogateescape')
+    text=original
+    for pat in patterns:
+        text=pat.sub(local_label,text)
+    if text!=original:
+        page.write_text(text,errors='surrogateescape')

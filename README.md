@@ -1,3 +1,9 @@
+# MiRouter Pro 2027 · MI-MINI
+
+Bản thử nghiệm trên Padavan 20210203. Không ép xung. Không hỗ trợ WireGuard. Các ghi chú V2.0 bên dưới là lịch sử. Chưa thử phần cứng hoặc phục hồi bằng Breed.
+
+Từ điển và nhãn tĩnh có sử dụng bản dịch máy ngoại tuyến đã chỉnh sửa từ Argos English–Vietnamese, mô hình OPUS-MT của Jörg Tiedemann và Santhosh Thottingal ([nguồn](https://github.com/Helsinki-NLP/OPUS-MT-train), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Kiểm tra khóa từ điển không thay thế kiểm duyệt ngôn ngữ từng trang.
+
 # MiRouter Pro V2.0 · MI-MINI · Padavan 20210203
 
 Nhánh thử nghiệm riêng dựa trên [pexcn/padavan](https://github.com/pexcn/padavan/tree/7ad1b9c5ae6cb75f90dbfe0c8befdfee5993fe8f). Dùng workflow legacy.yml. Cấu hình mới dùng tiếng Việt qua EN.dict, LAN 192.168.2.1 và tắt hai radio khi khởi tạo. Cấu hình đã lưu có thể khác. Thiết lập lần đầu qua LAN cách ly, đổi mật khẩu và đặt khóa WiFi trước khi bật mạng. Chưa có thử nghiệm phần cứng hoặc xác minh truy cập cứu hộ.

@@ -34,8 +34,8 @@ if [[ $variant == ADVANCED ]]; then find work/check -type f -name openvpn -perm 
 du -ak work/check | sort -rn > out/files-kib.txt
 cp work/translation.json out/
 git log -10 --oneline > out/changes.txt
-test -s work/check/www/mr-theme.js
-grep -q mrClassic work/check/www/bootstrap/css/main.css
+grep -q 'mrTheme' work/check/www/state.js
+grep -q mrClassic work/check/www/mr-2027.css
 grep -q mrSidebar work/check/www/state.js
 grep -q "Design by Trường" work/check/www/state.js
 for band in Advanced_Wireless2g_Content Advanced_Wireless_Content; do
@@ -49,7 +49,7 @@ web=pathlib.Path('work/check/www')
 for page in re.findall(r'href="/([\w.-]+\.asp)',(web/'MiRouter.asp').read_text()):
     if not (web/page).is_file(): raise SystemExit('Missing: '+page)
 PY
-cp "${imgs[0]}" "out/MiRouter-Pro-V2.0-20210203-MI-MINI-$variant.trx"
+cp "${imgs[0]}" "out/MiRouter-Pro-2027-20210203-MI-MINI-$variant.trx"
 cp work/trunk/.config out/build.config
 git -C work rev-parse HEAD > out/upstream.txt
 git rev-parse HEAD > out/overlay.txt

@@ -2,11 +2,12 @@ function mrBanner(){
  if(window!==window.top)return;
  document.body.classList.add('mrClassic');
  var logo=document.getElementById('logo');
+ if(logo)logo.style.backgroundImage='none';
  if(logo){
    logo.innerHTML='<a href="/index.asp"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11Q16 0 29 11M7 16Q16 8 25 16M11 21Q16 16 21 21" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="16" cy="26" r="2.4" fill="white"/></svg><b>MiRouter <em>Pro</em><small>Design by Trường</small></b></a>';
  }
  var theme=document.createElement('script');
- theme.src='/mr-theme.js';document.head.appendChild(theme);
+ theme.src='/mr-theme-2027.js';document.head.appendChild(theme);
 }
 function mrSidebar(){
  var root=document.querySelector('.side_nav');
@@ -22,7 +23,7 @@ function mrSidebar(){
  toggle.textContent='☰  Danh mục quản trị';toggle.setAttribute('aria-expanded','false');
  toggle.onclick=function(){toggle.setAttribute('aria-expanded',String(root.classList.toggle('mrOpen')))};
  root.parentNode.insertBefore(toggle,root);
- if(/Advanced_Wireless(2g)?_Content\.asp$/.test(location.pathname)){
+ if(/Advanced_(Wireless|WMode)(2g)?_Content\.asp$/.test(location.pathname)){
    var box=document.querySelector('.box');if(box)box.classList.add('mrRadio');
  }
 }

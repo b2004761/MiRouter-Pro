@@ -70,14 +70,63 @@ body.mrClassic{background:#252525;font-family:Arial,sans-serif;color:#21252a}
 .mrClassic .mrTools label{color:inherit}
 .mrClassic .mrTools .tones button[aria-pressed=true]{outline:2px solid currentColor}
 .mrClassic.dark .mrTools .tones button[aria-pressed=true]{outline-color:#fff}
-.mrClassic #mainMenu li:nth-child(2) i{filter:sepia(1) saturate(6) hue-rotate(315deg)}
-.mrClassic #mainMenu li:nth-child(3) i{filter:sepia(1) saturate(5) hue-rotate(55deg)}
-.mrClassic #mainMenu li:nth-child(4) i{filter:sepia(1) saturate(6) hue-rotate(190deg)}
 .mrClassic #mainMenu #option7 i{filter:sepia(1) saturate(6) hue-rotate(245deg)}
-@media(max-width:690px){.mrClassic #tabMenu ul{flex-wrap:wrap;white-space:normal}.mrClassic #tabMenu .nav-tabs>li>a{padding:8px;font-size:12px}}
 .mrClassic[data-mr-mode=light]{background:#475669}
 .mrClassic.mrNight{background:#121922;color:#eef4ff}
 .mrClassic.mrNight .box.well,.mrClassic.mrNight #TopBanner .well,.mrClassic.mrNight .side_nav,.mrClassic.mrNight .table td,.mrClassic.mrNight .table th,.mrClassic.mrNight .mrTools details{background:#202b38;color:#eef4ff}
 .mrClassic.mrNight a:not(.btn):not(.label){color:#90daff}
 .mrClassic.mrNight[data-mr-mode=black],.mrClassic.mrNight[data-mr-mode=black] .well,.mrClassic.mrNight[data-mr-mode=black] .table td,.mrClassic.mrNight[data-mr-mode=black] .mrTools details{background:#000}
 .mrClassic .mrAssist button{margin:3px 0}
+/* 2027: one logo, one navigation row and one scrolling region for scan results */
+body.mrClassic{background:#192531;color:#1b2e42;font:14px/1.5 Arial,sans-serif}
+.mrClassic .wrapper{width:1120px;max-width:100%}
+.mrClassic #logo{display:flex;align-items:center;justify-content:center;min-height:116px;margin:0;background:none!important}
+.mrClassic #logo a{margin:0;gap:12px}
+.mrClassic #logo em{color:#74d3ff}
+.mrClassic #logo small{letter-spacing:.4px;font-size:12px}
+.mrClassic #logo svg{border-radius:13px;padding:8px;background:linear-gradient(140deg,#ff9738,#ef570f)}
+.mrClassic .box.well,.mrClassic .side_nav,.mrClassic #TopBanner .well{background:#fafcfe;border-color:#dce4ed;border-radius:8px}
+.mrClassic .box h2.box_head{padding:5px 16px;height:auto;line-height:32px;border-radius:7px 7px 0 0;font-size:16px}
+.mrClassic #tabMenu{margin:0;padding:0;min-height:0}
+.mrClassic #tabMenu .nav-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;padding:0 6px;margin:0;background:#eef3f8;border-bottom:1px solid #cbd8e5}
+.mrClassic #tabMenu .nav-tabs>li{float:none;flex:0 0 auto;margin:0}
+.mrClassic #tabMenu .nav-tabs>li>a{display:block;font-weight:600;font-size:13px;line-height:22px;padding:10px 12px;border:0;background:transparent;margin:0}
+.mrClassic #tabMenu .nav-tabs>li.active>a{background:#fff;color:var(--mr-link);box-shadow:inset 0 -3px var(--mr)}
+.mrClassic .mrAssist{margin:14px 16px;padding:14px 16px;border:1px solid #c7dff1;background:#eff8ff;color:#163b58;border-radius:7px;overflow-wrap:anywhere}
+.mrClassic .mrAssist p{margin:4px 0 8px}
+.mrClassic .mrAssist strong{font-size:15px}
+.mrClassic .mrAssist .btn{margin:4px 6px 4px 0;padding:6px 14px}
+.mrClassic .mrAssist summary{cursor:pointer;font-weight:bold;padding:7px 0}
+.mrClassic .mrAssist details{margin-top:6px}
+.mrClassic .mrAssist ul{margin:4px 0 8px 18px}
+.mrClassic #mrNetworks{max-height:220px;overflow-y:auto}
+.mrClassic #mrNetworks:not(:empty){margin:8px 0;font-weight:600}
+.mrClassic #mrNetworks .btn{width:100%;text-align:left}
+.mrClassic .table td,.mrClassic .table th{vertical-align:middle}
+.mrClassic .mrRadio .table th{font-weight:600}
+.mrClassic .mrRadio .table td,.mrClassic .mrRadio .table th{padding:10px 16px}
+.mrClassic.mrNight .mrAssist,.mrClassic.mrNight #tabMenu .nav-tabs{background:#172736;color:#f1f8ff;border-color:#425469}
+.mrClassic.mrNight #tabMenu .nav-tabs>li.active>a{background:#263c50}
+.mrClassic.mrNight .mrAssist a,.mrClassic.mrNight #tabMenu .nav-tabs>li>a{color:#92ddff}
+.mrClassic.mrNight .side_nav .nav>li>a:hover,.mrClassic.mrNight #subMenu a[aria-current]{background:#25435b}
+@media(max-width:959px){
+.mrClassic .wrapper{width:100%}
+.mrClassic #logo{min-height:68px}
+.mrClassic #tabMenu .nav-tabs>li>a{padding:9px 10px}
+.mrClassic .mrAssist{padding:10px;margin:10px}
+.mrClassic #mrNav{min-height:41px}
+}
+@media(max-width:690px){
+.mrClassic .mrRadio .table td,.mrClassic .mrRadio .table th{padding:7px 10px}
+.mrClassic .mrRadio .table td{padding-top:2px}
+.mrClassic .mrRadio .table input[type=password],.mrClassic .mrRadio .table input[type=text]{max-width:calc(100% - 55px)}
+.mrClassic .mrAssist .btn{padding:7px 10px}
+.mrClassic .box h2.box_head{font-size:14px;line-height:23px}
+}
+@media(max-width:600px){
+.mrClassic .mrRadio #tabMenu .nav-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+.mrClassic .mrRadio #tabMenu .nav-tabs:before,.mrClassic .mrRadio #tabMenu .nav-tabs:after{display:none}
+.mrClassic .mrRadio #tabMenu .nav-tabs>li>a{padding:9px 1px;font-size:12px;text-align:center;white-space:normal}
+.mrClassic .mrRadio .mrAssist button.btn{width:auto!important}
+}
+.mrClassic :focus-visible{outline:2px solid var(--mr);outline-offset:2px}

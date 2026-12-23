@@ -1,8 +1,7 @@
 (function(){
   function read(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
   function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  var custom=document.getElementById('mrColor'),style=document.createElement('style');
-  document.head.appendChild(style);
+  var custom=document.getElementById('mrColor');
   var scheme=window.matchMedia('(prefers-color-scheme: dark)');
   scheme.addListener(function(){if(mode==='auto')paint(color)});
   var mode=read('mrTheme','classic'),color=read('mrColor','#0088cc');
@@ -23,7 +22,6 @@
     document.body.dataset.mrMode=mode;
     document.body.classList.toggle('mrNight',dark);
     if(custom)document.getElementById('mrMode').value=mode;
-    style.textContent='.mrClassic :focus-visible{outline:2px solid var(--mr);outline-offset:2px}';
     if(!custom)return;
     document.body.classList.toggle('dark',dark);
     custom.value=color;

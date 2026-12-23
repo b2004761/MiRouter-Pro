@@ -1,11 +1,14 @@
-<section class="mrAssist" style="padding:12px;overflow-wrap:anywhere">
-<strong>Kích sóng · BAND</strong>
-<p>1. Chọn cách thu sóng. Chế độ chỉ thu sẽ tắt điểm phát trên băng tần này sau khi áp dụng. Nên cấu hình qua cáp LAN.</p>
-<button type="button" class="btn" onclick="mrSurvey('4')">Thu và phát lại</button>
+<section class="mrAssist">
+<strong>Chọn mạng nguồn · BAND</strong>
+<p>Chọn chế độ để quét WiFi. Nếu chọn “Chỉ thu”, băng tần này sẽ ngừng phát sau khi áp dụng.</p>
+<button type="button" class="btn btn-primary" onclick="mrSurvey('4')">Thu và phát lại</button>
 <button type="button" class="btn" onclick="mrSurvey('3')">Chỉ thu</button>
 <div id="mrNetworks" role="status"></div>
-<p>2. Chọn mạng nguồn. Kiểm tra kênh, chọn bảo mật và nhập khóa WiFi vào biểu mẫu bên dưới. Chất lượng là phần trăm do trình điều khiển báo.</p>
-<p>3. Với cầu LAN, chỉ dùng một máy chủ DHCP. Với WISP, dùng mạng LAN khác dải mạng nguồn. Nhấn Áp dụng rồi kiểm tra IP và Internet trước khi cấu hình <a href="/Advanced_WirelessOTHER_Content.asp">băng tần còn lại</a>.</p>
+<details><summary>Hướng dẫn kết nối và cấu hình WISP</summary>
+<p>Chọn mạng, kiểm tra kênh và cách mã hóa, rồi nhập mật khẩu bên dưới. Nên cấu hình qua cáp LAN.</p>
+<div class="mrHelp">NATIVE_HELP</div>
+<p>Với cầu LAN, chỉ dùng một máy chủ DHCP. Với WISP, đặt LAN khác dải mạng nguồn. Sau khi áp dụng, kiểm tra Internet trước khi thiết lập <a href="/Advanced_WirelessOTHER_Content.asp">băng tần còn lại</a>.</p>
+</details>
 </section>
 <script>
 function mrSurvey(mode){
