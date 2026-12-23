@@ -29,7 +29,7 @@ def serve(r):
     url=urlsplit(r.request.url)
     if url.hostname=='mock' and url.path in ('/wds_aplist.asp','/wds_aplist_2g.asp'):
         channel=6 if '2g' in url.path else 36
-        return r.fulfill(body='wds_aplist='+json.dumps([['NhaTest','00:11:22:33:44:55',channel,82]])+';',content_type='text/javascript')
+        return r.fulfill(body='wds_aplist='+json.dumps([['Old','00:11:22:33:44:54',channel,30],['NhaTest','00:11:22:33:44:55',channel,82,'WPA2PSK/AES','11n']])+';',content_type='text/javascript')
     path=(web/url.path.lstrip('/')).resolve()
     if url.hostname!='mock' or not path.is_relative_to(web) or not path.is_file() or r.request.method!='GET':
         return r.fulfill(status=404,body='')
@@ -63,6 +63,10 @@ with sync_playwright() as p:
                 assert page.is_visible('#applyButton')
                 assert page.locator('form[name=form]').get_attribute('action')=='/start_apply.htm'
                 assert page.locator('#tabMenu li').count()>=5
+        page.wait_for_function("mrHistory.length > 0",timeout=10000)
+        assert '%' in page.inner_text('#mrSample')
+        page.select_option('#mrInterval','5')
+        assert page.evaluate('mrInterval()')==5000
         page.select_option('#mrMode','black')
         assert page.evaluate("document.body.dataset.mrMode==='black'")
         page.select_option('#mrMode','classic')
@@ -84,7 +88,10 @@ with sync_playwright() as p:
         for suffix,prefix in [('2g','rt'),('','wl')]:
             page.goto('http://mock/Advanced_WMode'+suffix+'_Content.asp')
             page.click('.mrAssist button')
-            page.click('#mrNetworks button')
+            first=page.locator('#mrNetworks button').first
+            assert 'WPA2PSK/AES' in first.inner_text()
+            assert '11n' in first.inner_text()
+            first.click()
             assert page.input_value('[name='+prefix+'_sta_ssid]')=='NhaTest'
             assert page.input_value('[name='+prefix+'_mode_x]')=='4'
             assert page.evaluate('document.documentElement.scrollWidth')==width

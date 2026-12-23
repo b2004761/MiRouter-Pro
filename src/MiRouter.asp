@@ -20,6 +20,11 @@
 <h2 class="box_head round_top">MiRouter Pro · Giao diện và tiện ích</h2>
 <div class="round_bottom"><div id="tabMenu"></div><main class="mrTools">
 <p>Thiết lập lần đầu qua LAN. <a href="/Advanced_System_Content.asp">Đổi mật khẩu quản trị</a> và đặt khóa riêng trước khi bật WiFi.</p>
+<section style="padding:10px;background:#172333;color:white">
+<label style="color:white">Chu kỳ lấy mẫu <select id="mrInterval" style="width:auto" onchange="mrHistory.length=0;mrSchedule()"><option value="2">2 giây</option><option value="5">5 giây</option><option value="10">10 giây</option></select></label>
+<span style="color:#50bbff">CPU</span> · <span style="color:#42e5ac">RAM</span> · <span id="mrSample">Đang chờ dữ liệu…</span>
+<canvas id="mrHistory" width="600" height="110" style="width:100%;display:block" aria-label="60 mẫu CPU và RAM gần nhất"></canvas>
+</section>
 <p>Kích sóng · Chọn băng tần thu <a href="/Advanced_WMode2g_Content.asp">2,4 GHz</a> hoặc <a href="/Advanced_WMode_Content.asp">5 GHz</a></p>
 <details open id="appearance"><summary>Giao diện và cá nhân hóa</summary>
 <select id="mrMode" aria-label="Giao diện">

@@ -7,8 +7,11 @@ python3 tools/test.py work
 sh -n src/mrqos
 cc -Wall -Werror tests/rules.c -o work/rules-test
 work/rules-test
+cc -Wall -Werror tests/survey.c -o work/survey-test
+work/survey-test
 python3 tests/qos.py
 node --check src/theme.js
+node --check src/history.js
 node --check src/classic.js
 (cd work/trunk && bash build_firmware.sh)
 imgs=(work/trunk/images/*.trx)

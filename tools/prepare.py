@@ -93,3 +93,22 @@ for event in ('up','down'):
     hook='eval("/sbin/mrqos", wan_ifname, "--'+event+'");'
     original='if (check_if_file_exist(script_postw))\n\t\t'+call
     edit(net,original,hook+'\n\t'+original)
+
+state=w/'state.js'
+edit(state,'function get_system_info(){',(src/'history.js').read_text()+'\nfunction get_system_info(){\n if(document.hidden)return;')
+edit(state,'function get_changed_status(){','function get_changed_status(){\n if(document.hidden)return;')
+edit(state,'showSystemInfo(cpu_now,1);','mrSample(cpu_now.busy,sysinfo.ram);\n\tshowSystemInfo(cpu_now,1);')
+schedule="id_system_info = setTimeout('get_system_info()', 2000);"
+text=state.read_text()
+if text.count(schedule)!=3: sys.exit('Unexpected polling code')
+state.write_text(text.replace(schedule,'mrSchedule();'))
+
+radio=t/'user/httpd/ralink.c'
+edit(radio,'#define SSURV_LINE_LEN_MIN', (src/'survey.h').read_text()+'\n#define SSURV_LINE_LEN_MIN')
+edit(radio,'char site_signal[10];','char site_signal[10], security[24], phy_mode[10];')
+edit(radio,"line_len = (int)(strchr(sp, '\\n') - sp);",
+     "char *end = strchr(sp, '\\n');\n\t\t\tif (!end) break;\n\t\t\tline_len = (int)(end - sp);")
+edit(radio,'// Signal\n\t\t\tcopy_field(site_signal,',
+     'mr_scan_fields(site_line, pos, security, phy_mode);\n\t\t\tcopy_field(site_signal,')
+edit(radio,r'[\"%s\", \"%s\", \"%s\", \"%s\"]", ssid_str, site_bssid, site_channel, site_signal);',
+     r'[\"%s\", \"%s\", \"%s\", \"%s\", \"%s\", \"%s\"]", ssid_str, site_bssid, site_channel, site_signal, security, phy_mode);')

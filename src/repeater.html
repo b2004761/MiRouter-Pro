@@ -18,17 +18,21 @@ function mrSurvey(mode){
 function mrNetworks(){
  var list=document.getElementById('mrNetworks');
  list.textContent='';
- wds_aplist.forEach(function(row,index){
+ if(!Array.isArray(wds_aplist)){list.textContent='Không đọc được kết quả quét.';return}
+ wds_aplist.map(function(row,index){return {row:row,index:index}})
+ .sort(function(a,b){return Number(b.row[3])-Number(a.row[3])})
+ .forEach(function(item){
+   var row=item.row,index=item.index;
    if(!row[1])return;
    var button=document.createElement('button');
    button.type='button';
    button.className='btn';
    button.style.cssText='display:block;max-width:100%;white-space:normal;margin-top:6px';
-   button.textContent=(row[0]||'SSID ẩn')+' · '+row[1]+' · Kênh '+row[2]+' · '+row[3]+'%';
+   button.textContent=(row[0]||'SSID ẩn')+' · '+row[1]+' · Kênh '+row[2]+' · '+row[3]+'% · '+(row[4]||'Chưa rõ bảo mật')+(row[5]?' · '+row[5]:'');
    button.onclick=function(){
      if(!/^[34]$/.test(document.form.PREFIX_mode_x.value))return;
      setClientIP(index);
-     list.textContent='Đã chọn '+row[0]+' · Kênh '+row[2]+'. Chưa áp dụng.';
+     list.textContent='Đã chọn '+row[0]+' · Kênh '+row[2]+' · '+(row[4]||'Chưa rõ bảo mật')+'. Chưa áp dụng.';
      document.form.PREFIX_sta_auth_mode.focus();
    };
    list.appendChild(button);
