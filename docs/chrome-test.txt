@@ -1,0 +1,24 @@
+360 Advanced_Wireless2g_Content [] 360
+360 Advanced_Wireless_Content [] 360
+360 MiRouter [] 360
+360 WAN and APCLI passed
+390 Advanced_Wireless2g_Content [] 390
+390 Advanced_Wireless_Content [] 390
+390 MiRouter [] 390
+390 WAN and APCLI passed
+412 Advanced_Wireless2g_Content [] 412
+412 Advanced_Wireless_Content [] 412
+412 MiRouter [] 412
+412 WAN and APCLI passed
+768 Advanced_Wireless2g_Content [] 768
+768 Advanced_Wireless_Content [] 768
+768 MiRouter [] 768
+768 WAN and APCLI passed
+1366 Advanced_Wireless2g_Content [] 1366
+1366 Advanced_Wireless_Content [] 1366
+1366 MiRouter [] 1366
+1366 WAN and APCLI passed
+1920 Advanced_Wireless2g_Content [] 1920
+1920 Advanced_Wireless_Content [] 1920
+1920 MiRouter [] 1920
+1920 WAN and APCLI passed
