@@ -1,0 +1,38 @@
+#!/bin/sh
+# Post-WAN hook. Args: interface IP,down_kbit,up_kbit ...
+set -eu
+wan=${1:-}
+case "$wan" in ''|br0|lo|*[!A-Za-z0-9_.-]*) exit 2;; esac
+shift
+[ "$#" -gt 0 ] && [ "$#" -le 32 ] || exit 2
+[ "$(nvram get hw_nat_mode)" = 2 ] || { echo "Disable HW NAT first"; exit 1; }
+[ -d "/sys/class/net/$wan" ] && [ -d /sys/class/net/br0 ] || exit 1
+printf '%s\n' "$@" | awk -F, '
+NF!=3 || seen[$1]++ || split($1,a,"[.]")!=4 {exit 1}
+{for(i=1;i<=4;i++) if(a[i]!~/^(0|[1-9][0-9]?[0-9]?)$/ || a[i]>255) exit 1
+for(i=2;i<=3;i++) if($i!~/^[1-9][0-9]*$/ || $i<64 || $i>100000) exit 1}' || exit 2
+modprobe sch_htb || :
+modprobe cls_u32 || :
+modprobe xt_CLASSIFY || :
+for dev in br0 "$wan"; do
+ if tc qdisc show dev "$dev" | grep -E 'root' | grep -qvE '^qdisc (htb 71:|noqueue |pfifo_fast |mq )'; then
+   echo "QoS already managed on $dev"; exit 1
+ fi
+done
+for dev in br0 "$wan"; do
+ if tc qdisc show dev "$dev" | grep -q '^qdisc htb 71:'; then tc qdisc del dev "$dev" root; fi
+ tc qdisc add dev "$dev" root handle 71: htb
+done
+iptables -t mangle -N MRPRO_UP 2>/dev/null || iptables -t mangle -F MRPRO_UP
+while iptables -t mangle -D FORWARD -j MRPRO_UP 2>/dev/null; do :; done
+n=10
+for rule do
+ ip=${rule%%,*}
+ rates=${rule#*,}
+ tc class add dev br0 parent 71: classid 71:$n htb rate "${rates%,*}kbit" quantum 1514
+ tc class add dev "$wan" parent 71: classid 71:$n htb rate "${rates#*,}kbit" quantum 1514
+ tc filter add dev br0 parent 71: protocol ip prio "$n" u32 match ip dst "$ip/32" flowid 71:$n
+ iptables -t mangle -A MRPRO_UP -s "$ip/32" -o "$wan" -j CLASSIFY --set-class "71:$n"
+ n=$((n+1))
+done
+iptables -t mangle -A FORWARD -j MRPRO_UP

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+python3 tools/prepare.py work
+python3 tools/test.py work
+sh -n src/mrqos
+(cd work/trunk && bash build_firmware.sh)
+imgs=(work/trunk/images/*.trx)
+[[ ${#imgs[@]} == 1 && -s ${imgs[0]} ]]
+mkdir -p out
+python3 tools/verify.py "${imgs[0]}" > out/report.json
+cat out/report.json
+offset=$(python3 -c 'import json; print(json.load(open("out/report.json"))["rootfs"])')
+unsquashfs -o "$offset" -d work/check "${imgs[0]}" www sbin/mrqos bin/tc
+test -x work/check/sbin/mrqos
+test -x work/check/bin/tc
+test -s work/check/www/mr-status.asp
+grep -q 'MiRouter Pro' work/check/www/MiRouter.asp
+python3 - <<'PY'
+import re,pathlib
+web=pathlib.Path('work/check/www')
+for page in re.findall(r'href="/([\w.-]+\.asp)',(web/'MiRouter.asp').read_text()):
+    if not (web/page).is_file(): raise SystemExit('Missing: '+page)
+PY
+cp "${imgs[0]}" out/MiRouter-Pro-1.0-MI-MINI-TEST.trx
+cp work/trunk/.config out/build.config
+git -C work rev-parse HEAD > out/upstream.txt
+git rev-parse HEAD > out/overlay.txt
+(cd out && sha256sum *.trx > SHA256SUMS && sha256sum -c SHA256SUMS)
