@@ -75,3 +75,9 @@ body.mrClassic{background:#252525;font-family:Arial,sans-serif;color:#21252a}
 .mrClassic #mainMenu li:nth-child(4) i{filter:sepia(1) saturate(6) hue-rotate(190deg)}
 .mrClassic #mainMenu #option7 i{filter:sepia(1) saturate(6) hue-rotate(245deg)}
 @media(max-width:690px){.mrClassic #tabMenu ul{flex-wrap:wrap;white-space:normal}.mrClassic #tabMenu .nav-tabs>li>a{padding:8px;font-size:12px}}
+.mrClassic[data-mr-mode=light]{background:#475669}
+.mrClassic.mrNight{background:#121922;color:#eef4ff}
+.mrClassic.mrNight .box.well,.mrClassic.mrNight #TopBanner .well,.mrClassic.mrNight .side_nav,.mrClassic.mrNight .table td,.mrClassic.mrNight .table th,.mrClassic.mrNight .mrTools details{background:#202b38;color:#eef4ff}
+.mrClassic.mrNight a:not(.btn):not(.label){color:#90daff}
+.mrClassic.mrNight[data-mr-mode=black],.mrClassic.mrNight[data-mr-mode=black] .well,.mrClassic.mrNight[data-mr-mode=black] .table td,.mrClassic.mrNight[data-mr-mode=black] .mrTools details{background:#000}
+.mrClassic .mrAssist button{margin:3px 0}

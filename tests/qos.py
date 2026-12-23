@@ -10,7 +10,8 @@ with tempfile.TemporaryDirectory() as folder:
     (p/'eth1').mkdir()
     (p/'br0').mkdir()
     script=p/'mock'
-    script.write_text(Path('src/mrqos').read_text().replace('/sys/class/net/',folder+'/'))
+    script.write_text(Path('src/mrqos').read_text().replace('/sys/class/net/',folder+'/').replace('/tmp/mrqos.active',folder+'/active'))
+    script.chmod(0o755)
     log=p/'log'
     def run(*rules,mode='2'):
         return subprocess.run(['sh',script,'eth1',*rules],env=dict(PATH=folder+':'+os.environ['PATH'],LOG=str(log),MODE=mode),timeout=4).returncode
@@ -18,6 +19,8 @@ with tempfile.TemporaryDirectory() as folder:
     assert run(good,mode='1') and run(good,good) and run('1.2.3.300,200,200') and run('1.2.3.4,1,10')
     assert not log.exists()
     assert not run(good,'192.168.2.6,2000,500')
+    assert not run('--down')
+    assert not (p/'active').exists()
     lines=log.read_text()
     for s in ('dst 192.168.2.5/32','-s 192.168.2.6/32','5000kbit','20000kbit','--set-class 71:11'):
         assert s in lines

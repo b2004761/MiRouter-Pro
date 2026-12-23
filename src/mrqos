@@ -4,6 +4,25 @@ set -eu
 wan=${1:-}
 case "$wan" in ''|br0|lo|*[!A-Za-z0-9_.-]*) exit 2;; esac
 shift
+case "${1:-}" in
+ --down)
+   [ -f /tmp/mrqos.active ] || exit 0
+   [ "$(cat /tmp/mrqos.active)" = "$wan" ] || exit 0
+   for dev in br0 "$wan"; do
+     if tc qdisc show dev "$dev" | grep -q '^qdisc htb 71:'; then tc qdisc del dev "$dev" root; fi
+   done
+   while iptables -t mangle -D FORWARD -j MRPRO_UP 2>/dev/null; do :; done
+   iptables -t mangle -F MRPRO_UP 2>/dev/null || :
+   iptables -t mangle -X MRPRO_UP 2>/dev/null || :
+   rm -f /tmp/mrqos.active
+   exit 0;;
+ --up)
+   if [ -f /tmp/mrqos.active ]; then "$0" "$wan" --down; fi
+   rules=$(nvram get mr_rules)
+   [ -n "$rules" ] || exit 0
+   set -f
+   set -- $rules;;
+esac
 [ "$#" -gt 0 ] && [ "$#" -le 32 ] || exit 2
 [ "$(nvram get hw_nat_mode)" = 2 ] || { echo "Disable HW NAT first"; exit 1; }
 [ -d "/sys/class/net/$wan" ] && [ -d /sys/class/net/br0 ] || exit 1
@@ -19,6 +38,8 @@ for dev in br0 "$wan"; do
    echo "QoS already managed on $dev"; exit 1
  fi
 done
+printf '%s\n' "$wan" > /tmp/mrqos.active
+trap '"$0" "$wan" --down' EXIT
 for dev in br0 "$wan"; do
  if tc qdisc show dev "$dev" | grep -q '^qdisc htb 71:'; then tc qdisc del dev "$dev" root; fi
  tc qdisc add dev "$dev" root handle 71: htb
@@ -36,3 +57,4 @@ for rule do
  n=$((n+1))
 done
 iptables -t mangle -A FORWARD -j MRPRO_UP
+trap - EXIT

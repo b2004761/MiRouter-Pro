@@ -1,0 +1,21 @@
+<tr><th>DNS đặt sẵn</th><td>
+<select aria-label="Nhà cung cấp DNS" onchange="mrDns(this.value)">
+<option value="">Giữ cấu hình / tự nhập</option>
+<option value="auto">Tự động</option>
+<option value="1.1.1.1 1.0.0.1">Cloudflare</option>
+<option value="8.8.8.8 8.8.4.4">Google</option>
+<option value="94.140.14.14 94.140.15.15">AdGuard DNS · lọc quảng cáo</option>
+<option value="9.9.9.9 149.112.112.112">Quad9</option>
+</select>
+<p>Kiểm tra cấu hình dnsmasq riêng trước khi đổi DNS. Chọn nhà cung cấp sẽ thay cả danh sách máy chủ thủ công khi áp dụng.</p>
+<script>
+function mrDns(value){
+ if(!value)return;
+ var f=document.form, auto=value==='auto', ips=value.split(' ');
+ if(auto&&f.wan_dnsenable_x[0].disabled){alert('Kết nối này cần DNS thủ công.');return}
+ inputRCtrl2(f.wan_dnsenable_x,auto);
+ $j('#wan_dnsenable_x_on_of').iState(auto);
+ set_wan_dns_auto(auto);
+ if(!auto){f.wan_dns1_x.value=ips[0];f.wan_dns2_x.value=ips[1];f.wan_dns3_x.value=''}
+}
+</script></td></tr>

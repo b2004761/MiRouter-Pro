@@ -5,16 +5,17 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 web=Path(sys.argv[1]).resolve()
 labels=dict(s.split('=',1) for s in (web/'EN.dict').read_text().splitlines() if '=' in s)
-nv=dict(log_float_ui='0',sw_mode='1',wan_proto='dhcp',nvram_manual='0',firmver_sub='3.4.3.9 · MI-MINI')
+nv=dict(hw_nat_mode='2',wan_dnsenable_x='1',x_DHCPClient='1',lan_ipaddr='192.168.2.1',lan_netmask='255.255.255.0',log_float_ui='0',sw_mode='1',wan_proto='dhcp',nvram_manual='0',firmver_sub='3.4.3.9 · MI-MINI')
 for prefix in ('rt_','wl_'):
     nv.update({prefix+k:v for k,v in dict(radio_x='1',guest_enable='0',radio_date_x='1111111',radio_time_x='00002359',radio_time2_x='00002359',ssid='MiRouter_Pro',wpa_psk='demoOnly123',wpa_mode='2',auth_mode='psk',crypto='aes',country_code='GB',gmode='5',closed='0',channel='6' if prefix=='rt_' else '36',TxPower='100',wpa_gtk_rekey='3600',wep_x='0',HT_BW='1',ht_bw='1').items()})
 status=dict(lavg='0.01 0.02 0.04',uptime=dict(days=0,hours=1,minutes=25),ram=dict(total=126724,free=95420,used=31304,buffers=3000,cached=4100),swap=dict(sw_total=0,sw_free=0),cpu=dict(busy=12,total=100,user=6,nice=0,system=6,idle=88,iowait=0,irq=0,sirq=0),wifi2=dict(state=1,guest=0),wifi5=dict(state=1,guest=0))
 def hook(m):
     x=m[1].strip()
     args=re.findall('"([^"]*)"',x)
+    if 'login_state_hook' in x: return 'function login_mac_str(){return "00:11:22:33:44:55"}'
     if 'firmware_caps_hook' in x:
-        caps='support_5g_11ac support_5g_radio support_ipv6 support_storage support_usb found_app_ftpd found_app_smbd found_support_ipset'.split()
-        names=set(re.findall(r'\b((?:support_|found_|board_)\w+)', ''.join((web/p).read_text() for p in ('state.js','general.js','wireless.js','wireless_2g.js','Advanced_Wireless_Content.asp'))))
+        caps='support_ipv4_ppe support_5g_11ac support_5g_radio support_ipv6 support_storage support_usb found_app_ftpd found_app_smbd found_support_ipset'.split()
+        names=set(re.findall(r'\b((?:support_|found_|board_)\w+)', ''.join((web/p).read_text() for p in ('state.js','general.js','wireless.js','wireless_2g.js','Advanced_Wireless_Content.asp','Advanced_WMode_Content.asp','Advanced_WMode2g_Content.asp','Advanced_WAN_Content.asp'))))
         return ''.join('function %s(){return %d;}'%(k,3 if k=='support_num_ephy' else int(k in caps)) for k in names)
     if 'json_system_status' in x:
         status['cpu']['total']+=100
@@ -26,6 +27,9 @@ def hook(m):
     return ''
 def serve(r):
     url=urlsplit(r.request.url)
+    if url.hostname=='mock' and url.path in ('/wds_aplist.asp','/wds_aplist_2g.asp'):
+        channel=6 if '2g' in url.path else 36
+        return r.fulfill(body='wds_aplist='+json.dumps([['NhaTest','00:11:22:33:44:55',channel,82]])+';',content_type='text/javascript')
     path=(web/url.path.lstrip('/')).resolve()
     if url.hostname!='mock' or not path.is_relative_to(web) or not path.is_file() or r.request.method!='GET':
         return r.fulfill(status=404,body='')
@@ -36,8 +40,8 @@ def serve(r):
     r.fulfill(path=path,content_type=mimetypes.guess_type(path)[0] or 'application/octet-stream')
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROME'))
-    for width in (1100,360):
-        page=browser.new_page(viewport={'width':width,'height':820})
+    for width,height in [(360,800),(390,844),(412,915),(768,1024),(1366,768),(1920,1080)]:
+        page=browser.new_page(viewport={'width':width,'height':height})
         page.set_default_timeout(3500)
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
@@ -59,6 +63,9 @@ with sync_playwright() as p:
                 assert page.is_visible('#applyButton')
                 assert page.locator('form[name=form]').get_attribute('action')=='/start_apply.htm'
                 assert page.locator('#tabMenu li').count()>=5
+        page.select_option('#mrMode','black')
+        assert page.evaluate("document.body.dataset.mrMode==='black'")
+        page.select_option('#mrMode','classic')
         page.click('#theme')
         assert page.evaluate("document.body.classList.contains('dark')")
         page.click('[data-tone="#8b5cf6"]')
@@ -70,15 +77,31 @@ with sync_playwright() as p:
         page.click('#mrReset')
         assert page.input_value('#mrColor')=='#0088cc'
         for item in page.locator('details:not(#appearance) summary').all(): item.click()
-        page.fill('#rules','192.168.2.5,6000,900')
-        page.click('#make')
-        assert 'mrqos' in page.input_value('#cmd')
-        page.fill('#rules','192.168.2.5,6000,900;echo')
-        page.click('#make')
-        assert 'mrqos' not in page.input_value('#cmd')
         page.select_option('#dns',index=1)
         assert '1.1.1.1' in page.input_value('#conf')
         assert page.input_value('#cron')=='0 4 * * * /sbin/reboot'
         assert not errors,errors
+        for suffix,prefix in [('2g','rt'),('','wl')]:
+            page.goto('http://mock/Advanced_WMode'+suffix+'_Content.asp')
+            page.click('.mrAssist button')
+            page.click('#mrNetworks button')
+            assert page.input_value('[name='+prefix+'_sta_ssid]')=='NhaTest'
+            assert page.input_value('[name='+prefix+'_mode_x]')=='4'
+            assert page.evaluate('document.documentElement.scrollWidth')==width
+            assert not errors,errors
+            page.evaluate('document.form.submit=function(){window.sent=Object.fromEntries(new FormData(this))};applyRule()')
+            assert page.evaluate('window.sent.action_mode')==' Apply '
+            assert page.evaluate('window.sent.'+prefix+'_sta_ssid')=='NhaTest'
+        page.goto('http://mock/Advanced_WAN_Content.asp')
+        page.select_option('[aria-label="Nhà cung cấp DNS"]',label='Quad9')
+        assert page.input_value('[name=wan_dns1_x]')=='9.9.9.9'
+        page.fill('#mrRows','192.168.2.5,6000,900')
+        assert page.evaluate('mrValidate()')
+        assert page.evaluate("new FormData(document.form).get('mr_rules')")=='192.168.2.5,6000,900'
+        page.fill('#mrRows','192.168.2.5,6000,900;echo')
+        assert not page.evaluate('mrValidate()')
+        assert not errors,errors
+        assert page.evaluate('document.documentElement.scrollWidth')==width
+        print(width,'WAN and APCLI passed',flush=True)
         page.close()
     browser.close()

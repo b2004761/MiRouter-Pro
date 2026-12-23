@@ -20,9 +20,15 @@
 <h2 class="box_head round_top">MiRouter Pro · Giao diện và tiện ích</h2>
 <div class="round_bottom"><div id="tabMenu"></div><main class="mrTools">
 <p>Thiết lập lần đầu qua LAN. <a href="/Advanced_System_Content.asp">Đổi mật khẩu quản trị</a> và đặt khóa riêng trước khi bật WiFi.</p>
-<details open id="appearance"><summary>Màu giao diện</summary><button id="theme" class="btn btn-small">Sáng / tối</button>
+<p>Kích sóng · Chọn băng tần thu <a href="/Advanced_WMode2g_Content.asp">2,4 GHz</a> hoặc <a href="/Advanced_WMode_Content.asp">5 GHz</a></p>
+<details open id="appearance"><summary>Giao diện và cá nhân hóa</summary>
+<select id="mrMode" aria-label="Giao diện">
+<option value="classic">Padavan Classic</option><option value="light">Sáng</option><option value="dark">Tối</option>
+<option value="black">Đen AMOLED</option><option value="auto">Theo hệ thống</option></select><button id="theme" class="btn btn-small">Sáng / tối</button>
 <p>Chọn màu nhấn cho bảng điều khiển và các trang quản trị. Mỗi trình duyệt lưu lựa chọn riêng.</p>
 <div class="tones">
+<button data-tone="#16834b" aria-label="Xanh lá"></button>
+<button data-tone="#c13336" aria-label="Đỏ"></button>
 <button data-tone="#14b896" aria-label="Ngọc bích"></button>
 <button data-tone="#0088cc" aria-label="Xanh biển"></button>
 <button data-tone="#8b5cf6" aria-label="Tím"></button>
@@ -32,12 +38,7 @@
 <label>Tùy chọn <input type="color" id="mrColor" value="#0088cc"></label>
 <input id="mrCode" aria-label="Mã màu HEX" maxlength="7" size="8" spellcheck="false">
 <button class="btn" id="mrReset">Mặc định</button></div></details>
-<details><summary>Giới hạn tốc độ từng IPv4</summary>
-<p>Dành cho chế độ Router. Giữ IP cố định qua DHCP và tắt tăng tốc NAT. Mỗi dòng ghi IP, tốc độ tải xuống và tải lên (64–100000 kbit/s). Tối đa 32 IP. Áp dụng khi WAN kết nối lại.</p>
-<textarea id="rules" rows="3" placeholder="192.168.2.50,20000,5000"></textarea>
-<button class="btn btn-primary" id="make">Tạo lệnh</button>
-<p>Chèn kết quả vào đầu phần sau khi WAN kết nối trong <a href="/Advanced_Scripts_Content.asp">Kịch bản → post_wan_script.sh</a>, sau dòng #!/bin/sh. Lưu và kết nối lại WAN. Xóa dòng đã thêm và khởi động lại để gỡ.</p>
-<textarea id="cmd" readonly rows="3" aria-label="Lệnh QoS"></textarea></details>
+<p><a href="/Advanced_WAN_Content.asp#mrLimits">Cấu hình QoS và DNS trên trang WAN</a></p>
 <details><summary>DNS và chặn quảng cáo</summary>
 <p>Chọn nhà cung cấp DNS. Các truy vấn sẽ gửi đến dịch vụ đã chọn. Dán khối sau vào cấu hình dnsmasq tại <a href="/Advanced_DHCP_Content.asp">DHCP</a> và áp dụng. Xóa khối để hoàn tác. Thiết bị dùng DNS riêng có thể bỏ qua bộ lọc.</p>
 <select id="dns" aria-label="DNS"><option value="94.140.14.14 94.140.15.15">AdGuard DNS · lọc quảng cáo</option><option value="1.1.1.1 1.0.0.1">Cloudflare</option><option value="8.8.8.8 8.8.4.4">Google</option></select>
@@ -53,16 +54,5 @@ el('dns').onchange=()=>el('conf').value='no-resolv\n'+el('dns').value.split(' ')
 el('dns').onchange();
 el('time').oninput=()=>{let t=el('time').value.split(':');el('cron').value=t.length===2?Number(t[1])+' '+Number(t[0])+' * * * /sbin/reboot':''};
 el('time').oninput();
-el('make').onclick=()=>{
- const rows=el('rules').value.trim().split(/\r?\n/).map(x=>x.trim()),seen=new Set();
- const ok=rows.length<=32&&rows.every(row=>{
- if(!/^(\d{1,3}\.){3}\d{1,3},[1-9]\d{1,5},[1-9]\d{1,5}$/.test(row))return false;
- const [ip,d,u]=row.split(','),oct=ip.split('.');
- if(seen.has(ip)||oct.some(x=>+x>255||String(+x)!==x)||+oct[3]<1||+oct[3]>254)return false;
- seen.add(ip);return d>=64&&d<=100000&&u>=64&&u<=100000;
- });
- el('cmd').value=ok?'[ "$1" = up ] && /sbin/mrqos "$2" '+rows.join(' '):'Kiểm tra IP trùng, định dạng và tốc độ.';
-};
-
 })();
 </script></body></html>
