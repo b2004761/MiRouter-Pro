@@ -30,6 +30,24 @@ int main(void)
         assert(!strcmp(auth,"WPA1PSKWPA2PSK/TKIPAES") && !strcmp(mode,modes[i]));
     }
     assert(!mr_scan_next(&cursor,end,ssid,&extra));
+    /* Same padded layout as both bundled drivers, including short UTF-8
+     * names, three-digit channels, full-length SSIDs and mixed PHY rows. */
+    snprintf(rows,sizeof(rows),"%-4s%-67s%-20s%-23s%-9s%-7s%-7s%-3s\n",
+             "149","0x4E68C3A0","aa:bb:cc:dd:ee:ff","WPA2PSK/AES","61","11a/n/ac"," NONE"," In");
+    cursor=rows;
+    row=mr_scan_next(&cursor,rows+strlen(rows),ssid,&extra);
+    assert(row && extra==34 && !strcmp(ssid,"Nh\xc3\xa0"));
+    mr_scan_fields(row,80+extra,auth,mode);
+    assert(!strcmp(mode,"11a/n/ac") && !strcmp(auth,"WPA2PSK/AES"));
+    for (int n=1;n<=32;n++) {
+        char encoded[67]="0x";
+        for (int i=0;i<n;i++) strcat(encoded,"42");
+        snprintf(rows,sizeof(rows),"%-4s%-67s%-20s%-23s%-9s%-7s%-7s%-3s\n",
+                 "36",encoded,"00:11:22:33:44:55","WPA2PSK/AES","61","11a/n"," NONE"," In");
+        cursor=rows;
+        row=mr_scan_next(&cursor,rows+strlen(rows),ssid,&extra);
+        assert(row && extra==34 && strlen(ssid)==n && strspn(ssid,"B")==n);
+    }
     for (int n=16;n<=32;n++) {
         strcpy(rows,"149 0x");
         for (int i=0;i<n;i++) strcat(rows,"41");

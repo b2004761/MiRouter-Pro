@@ -19,13 +19,15 @@ static void reconnect_apcli(const char *i,int force) {
 #include "../src/recovery.h"
 static void tick(unsigned long t) { now=t; mr_check_uplink(1,"5"); }
 int main(void) {
-    tick(0); tick(20); assert(!calls[1]);
-    tick(30); tick(80); assert(calls[1]==1);
-    tick(90); tick(200); assert(calls[1]==2);
-    tick(210); tick(330); assert(calls[1]==4);
+    tick(0); assert(!calls[1]);
+    tick(10); tick(20); assert(calls[1]==1);
+    tick(30); connected=1; tick(40); connected=0; tick(50); tick(60);
+    assert(calls[1]==2);
+    tick(70); tick(120); assert(calls[1]==3);
+    tick(130); assert(calls[1]==4);
     connected=1; tick(450); tick(700);
-    connected=0; tick(710); tick(730); assert(calls[1]==4);
-    tick(740); assert(calls[1]==5);
+    connected=0; tick(710); assert(calls[1]==4);
+    tick(720); assert(calls[1]==5);
     radio=0; tick(900); radio=1;
     automatic=0; tick(950); tick(990); automatic=1;
     up=0; tick(1000); tick(1040); up=1;

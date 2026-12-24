@@ -62,11 +62,13 @@ jobs:
             git config --global --add safe.directory "$PWD/work"
             bash tools/build.sh "${{ matrix.profile }}"
           '
-      - name: Vietnamese WebUI and Playwright
+      - name: Vietnamese and English WebUI and Playwright
         run: |
-          grep -F "LANG_EN=Tiếng Việt" work/check/www/EN.dict
-          grep -F "menu1=Bản đồ mạng" work/check/www/EN.dict
-          grep -F "Giao diện và cá nhân hóa" work/check/www/MiRouter.asp
+          grep -F "LANG_VI=Tiếng Việt" work/check/www/EN.dict
+          grep -F "menu1=Bản đồ mạng" work/check/www/VI.dict
+          grep -F "menu1=Network Map" work/check/www/EN.dict
+          grep -F "Giao diện và cá nhân hóa" work/check/www/VI.dict
+          grep -F "Appearance and personalization" work/check/www/EN.dict
           python3 -m venv .venv
           .venv/bin/pip install playwright==1.51.0
           .venv/bin/playwright install --with-deps chromium

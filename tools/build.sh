@@ -25,6 +25,10 @@ offset=$(python3 -c 'import json; print(json.load(open("out/report.json"))["root
 unsquashfs -o "$offset" -d work/check "${imgs[0]}"
 test -x work/check/sbin/mrqos
 test -x work/check/bin/tc
+test "$(grep -Fc 'strcpy(data, "SiteSurvey=");' work/trunk/user/httpd/ralink.c)" = 2
+grep -aFq 'ApCliAutoConnect' work/check/sbin/rc
+grep -Fq 'mrLastScan' work/check/www/Advanced_WMode_Content.asp
+grep -Fq 'mrBoost' work/check/www/Advanced_WMode2g_Content.asp
 grep -Fx 'CONFIG_MTD_STORE_PART_SIZ=0x40000' work/trunk/linux-3.4.x/.config
 grep -Fx 'CONFIG_RT2880_FLASH_16M=y' work/trunk/linux-3.4.x/.config
 if grep -q '^CONFIG_RALINK_MT7620_PLL600=y' work/trunk/linux-3.4.x/.config; then exit 1; fi
@@ -46,7 +50,7 @@ for band in Advanced_Wireless2g_Content Advanced_Wireless_Content; do
   grep -q "applyRule();" "work/check/www/$band.asp"
 done
 test -s work/check/www/mr-status.asp
-grep -q 'MiRouter Pro' work/check/www/MiRouter.asp
+grep -q 'mrHistory' work/check/www/MiRouter.asp
 python3 - <<'PY'
 import re,pathlib
 web=pathlib.Path('work/check/www')

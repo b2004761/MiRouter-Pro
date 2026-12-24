@@ -4,7 +4,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 web=Path(sys.argv[1]).resolve()
-labels=dict(s.split('=',1) for s in (web/'EN.dict').read_text().splitlines() if '=' in s)
+def dictionary(code):
+    return dict(s.split('=',1) for s in (web/(code+'.dict')).read_text().splitlines() if '=' in s)
+labels=dictionary('VI')
 nv=dict(hw_nat_mode='2',wan_dnsenable_x='1',x_DHCPClient='1',lan_ipaddr='192.168.2.1',lan_netmask='255.255.255.0',log_float_ui='0',sw_mode='1',wan_proto='dhcp',nvram_manual='0',firmver_sub='3.4.3.9 · MI-MINI')
 for prefix in ('rt_','wl_'):
     nv.update({prefix+k:v for k,v in dict(radio_x='1',guest_enable='0',radio_date_x='1111111',radio_time_x='00002359',radio_time2_x='00002359',ssid='MiRouter_Pro',wpa_psk='demoOnly123',wpa_mode='2',auth_mode='psk',crypto='aes',country_code='GB',gmode='5' if prefix=='rt_' else '4',closed='0',channel='6' if prefix=='rt_' else '36',TxPower='100',wpa_gtk_rekey='3600',wep_x='0',HT_BW='1',ht_bw='1').items()})
@@ -105,7 +107,16 @@ with sync_playwright() as p:
             first=page.locator('#mrNetworks button').first
             assert 'WPA2PSK/AES' in first.inner_text()
             assert '11n' in first.inner_text()
+            page.evaluate("mrSurvey('3')")
+            assert page.evaluate("!mrScanning && mrLastScan>0")
+            assert page.is_hidden('#mrSame')
+            page.evaluate("mrSurvey('4')")
+            assert page.evaluate("!mrScanning")
             assert page.is_checked('#mrSeek')
+            assert page.is_checked('#mrBoost')
+            page.uncheck('#mrBoost')
+            assert page.evaluate("p=>!new FormData(document.form).has(p+'_wme')",prefix)
+            page.check('#mrBoost')
             page.uncheck('#mrSeek')
             assert page.input_value('[name='+prefix+'_sta_auto]')=='0'
             page.check('#mrSeek')
@@ -133,6 +144,8 @@ with sync_playwright() as p:
             assert page.evaluate('window.sent.'+prefix+'_sta_crypto')=='aes'
             assert page.evaluate('window.sent.'+prefix+'_sta_wpa_mode')=='2'
             assert page.evaluate('window.sent.'+prefix+'_sta_auto')=='1'
+            for field,value in [('wme','1'),('HT_AutoBA','1'),('HT_BAWinSize','64'),('wme_no_ack','off')]:
+                assert page.evaluate('window.sent.'+prefix+'_'+field)==value
             for code,description in [('OFF','đang tắt'),('START','Không khởi động'),('READ','driver'),('','Không thấy mạng')]:
                 page.evaluate("code=>{wds_aplist=[['','','','',code]];mrNetworks()}",code)
                 assert description in page.inner_text('#mrScanStatus')
@@ -160,4 +173,22 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth')==width
         print(width,'WAN and APCLI passed',flush=True)
         page.close()
+    labels=dictionary('EN')
+    page=browser.new_page(viewport={'width':390,'height':844})
+    page.route('**/*',serve)
+    errors=[]
+    page.on('pageerror',lambda error:errors.append(str(error)))
+    for name,token in [('MiRouter','Appearance and personalization'),('Advanced_WAN_Content','Prioritize speed'),
+                       ('Advanced_WMode_Content','Receive and repeat'),('Advanced_WMode2g_Content','Receive and repeat'),
+                       ('Advanced_Wireless_Content','Balanced 20/40 MHz')]:
+        page.goto('http://mock/'+name+'.asp')
+        assert token in page.locator('body').text_content(),name
+        if 'WMode' in name:
+            page.click('.mrAssist button')
+            page.locator('#mrNetworks button').first.click()
+            assert 'AES selected' in page.inner_text('#mrScanStatus')
+            page.select_option('[name$="_mode_x"]',value='3')
+            assert page.is_hidden('#mrSame')
+        assert not errors,errors
+    print('English WebUI passed')
     browser.close()

@@ -7,7 +7,15 @@
 <div id="mrNetworks"></div>
 <div id="mrRecovery" hidden>
 <label><input type="checkbox" id="mrSeek"> Tự kết nối lại khi mất sóng hoặc đổi kênh</label>
-<p>Khi mất liên kết lâu, router thử lại sau 30 giây rồi giãn dần đến 2 phút. Bỏ chọn nếu muốn giữ kênh cố định.</p>
+<p>Thử lại sau 10 giây kể từ khi phát hiện mất sóng, sau đó cách 20, 40 và tối đa 60 giây.</p>
+<div id="mrSame" hidden>
+<label><input type="checkbox" id="mrBoost"> Tối ưu thu và phát cùng băng tần</label>
+<p>Bật WMM và xác nhận theo khối 64 khung khi áp dụng. Giữ nguyên độ rộng kênh và công suất.</p>
+<input type="hidden" name="PREFIX_wme" value="1" disabled>
+<input type="hidden" name="PREFIX_HT_AutoBA" value="1" disabled>
+<input type="hidden" name="PREFIX_HT_BAWinSize" value="64" disabled>
+<input type="hidden" name="PREFIX_wme_no_ack" value="off" disabled>
+</div>
 <p>Để giảm tải khi kích sóng, thử thu trên một băng tần và phát trên băng tần còn lại.</p>
 </div>
 <details><summary>Hướng dẫn kết nối và cấu hình WISP</summary>
@@ -18,12 +26,19 @@
 </details>
 </section>
 <script>
-var mrScanning=false;
+var mrScanning=false,mrLastScan=0;
+function mrSyncBoost(){
+ var box=document.getElementById('mrSame');
+ box.hidden=document.form.PREFIX_mode_x.value!=='4';
+ var fields=box.querySelectorAll('input[type=hidden]');
+ for(var i=0;i<fields.length;i++)fields[i].disabled=box.hidden||!document.getElementById('mrBoost').checked;
+}
 function mrBusy(active){
  mrScanning=active;
  var buttons=document.querySelectorAll('.mrAssist > button');
  for(var i=0;i<buttons.length;i++)buttons[i].disabled=active;
  if(active){
+   mrLastScan=0;
    document.getElementById('mrNetworks').textContent='';
    document.getElementById('mrScanStatus').textContent='Đang quét BAND… WiFi có thể gián đoạn trong giây lát.';
  }
@@ -40,17 +55,24 @@ window.addEventListener('load',function(){
  };
  form.auto_seek_fake.addEventListener('change',syncSeek);
  form.PREFIX_mode_x.addEventListener('change',syncSeek);
+ form.PREFIX_mode_x.addEventListener('change',mrSyncBoost);
+ document.getElementById('mrBoost').onchange=mrSyncBoost;
+ mrSyncBoost();
  syncSeek();
 });
 function mrSurvey(mode){
  if(mrScanning)return;
  var field=document.form.PREFIX_mode_x;
+ var reuse=field.value!==mode && mrLastScan && Date.now()-mrLastScan<15000;
  var fresh=!/^[34]$/.test(field.value) && !document.form.PREFIX_sta_ssid.value;
  field.value=mode;
  change_wireless_bridge();
+ if(fresh)document.getElementById('mrBoost').checked=true;
+ mrSyncBoost();
  document.getElementById('mrRecovery').hidden=false;
  if(fresh&&!document.getElementById('mrSeek').checked)document.getElementById('mrSeek').click();
- rescan();
+ if(reuse)mrNetworks();
+ else rescan();
 }
 function mrSelectSource(row){
  var form=document.form;
@@ -100,6 +122,7 @@ function mrNetworks(){
    };
    list.appendChild(button);
  });
+ if(list.childElementCount&&!mrLastScan)mrLastScan=Date.now();
  status.textContent=list.childElementCount ? 'Tìm thấy '+list.childElementCount+' mạng BAND · Tín hiệu mạnh nhất ở trên.' : 'Không thấy mạng BAND. Kiểm tra khoảng cách, kênh nguồn và mã vùng.';
 }
 </script>

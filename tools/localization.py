@@ -5,7 +5,10 @@ www = Path(sys.argv[1])/'trunk/user/www'
 def keys(path):
     return {k: v for line in path.read_text().splitlines()
             for k, sep, v in [line.partition('=')] if sep and v.strip()}
-labels = keys(www/'dict/EN.footer')
+english = keys(www/'dict/EN.footer')
+viet = keys(www/'dict/VI.footer')
+assert english.keys()==viet.keys()
+labels = {k:v for k,v in english.items() if not k.startswith('MR_UI_')}
 vi = keys(Path(__file__).resolve().parents[1]/'src/vi.txt')
 done = labels.keys() & vi.keys()
 review = {}

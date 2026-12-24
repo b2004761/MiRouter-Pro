@@ -22,11 +22,19 @@ MI-MINI dùng WiFi 5 trên 5 GHz và WiFi 4 trên 2,4 GHz. Với router WiFi 6, 
 
 Chọn Cân bằng trên 5 GHz để thử 20/40 MHz khi 80 MHz thiếu ổn định. Khi mạng nguồn tự đổi kênh, bật Tự tìm lại kênh rồi Áp dụng. Tùy chọn này dùng chức năng ApCliAutoConnect có sẵn của driver. Nếu nguồn cố định kênh và việc dò kênh gây gián đoạn, bỏ chọn và đặt đúng kênh nguồn. Khi thử Chỉ thu, quản trị qua dây LAN để tránh mất kết nối.
 
-## Khôi phục liên kết từ Build 9
+## Build 10 · Thu và phát trên cùng kênh
+
+Ở **Kích sóng → Thu và phát lại**, chọn **Tối ưu thu và phát cùng băng tần**, kiểm tra WPA2-Personal/AES rồi nhấn **Áp dụng**. Tùy chọn bật WMM, xác nhận thông thường và AutoBA với cửa sổ 64 khung trên băng tần đó. Khi chọn Chỉ thu hoặc bỏ đánh dấu, các thông số này không được gửi. Muốn khôi phục giá trị đã thay đổi, chỉnh lại ở WiFi nâng cao. Cấu hình gốc đã bật phần lớn các mục này nên có thể không thấy tốc độ thay đổi. Khi đang kích sóng, đổi giữa hai chế độ trong 15 giây sẽ dùng lại danh sách vừa quét. Bấm lại cùng chế độ để quét mới.
+
+Hai chặng dùng chung thời gian truyền. Xem [giải thích của TP-Link](https://www.tp-link.com/us/blog/2874/how-does-a-wi-fi-extender-work-/) và [khuyến nghị WMM, WPA2/AES của Cisco](https://www.cisco.com/c/dam/en/us/td/docs/voice_ip_comm/cuipph/8821/english/Deployment/8821_wlandg.pdf#page=86). Hãy thử vị trí mà cả hai chặng đều có tín hiệu tốt.
+
+Đổi ngôn ngữ ở trang /Advanced_System_Content.asp. Cài mới dùng VI. Các máy giữ mã EN từ Build 9 sẽ hiển thị tiếng Anh. Chọn Tiếng Việt trong Select WebUI Language để chuyển lại. Không cần xóa cấu hình.
+
+## Khôi phục liên kết từ Build 10
 
 Trong Kích sóng, kiểm tra **Tự kết nối lại khi mất sóng hoặc đổi kênh** rồi nhấn **Áp dụng**. Tùy chọn dùng chung giá trị với **Tự tìm**. Khi chọn chế độ quét lần đầu từ chế độ phát và chưa có tên nguồn, giao diện đánh dấu sẵn. Firmware giữ cấu hình đã lưu khi nâng cấp.
 
-Mỗi băng tần có bộ đếm riêng. Bộ giám sát kiểm tra liên kết mỗi 10 giây. Nếu driver chưa tự khôi phục sau 30 giây tính từ lần phát hiện mất liên kết đầu tiên, router yêu cầu driver tìm lại mạng nguồn. Các lần tiếp theo cách nhau 60 rồi 120 giây, tối đa 120 giây giữa hai lần. Driver có thể tự kết nối sớm hơn. Khi liên kết trở lại, thời gian chờ được đặt lại. Chế độ này không khởi động lại router, không đổi mạng nguồn và không dùng ping Internet làm điều kiện quét.
+Mỗi băng tần có bộ đếm riêng. Bộ giám sát kiểm tra liên kết mỗi 10 giây. Nếu driver chưa tự khôi phục sau 10 giây kể từ lần phát hiện mất liên kết đầu tiên, router yêu cầu driver tìm lại mạng nguồn. Các lần tiếp theo cách nhau 20, 40 rồi 60 giây. Driver có thể tự kết nối sớm hơn. Chỉ đặt lại thời gian chờ khi liên kết ổn định 30 giây để tránh quét dồn khi sóng chập chờn. Chế độ này không khởi động lại router, không đổi mạng nguồn và không dùng ping Internet làm điều kiện quét.
 
 Để thử trên thiết bị thật, quản trị qua LAN và ghi liên tục độ trễ tới MI-MINI, router nguồn và máy chủ thử nghiệm. Tắt riêng WiFi nguồn khoảng 1 phút rồi bật lại cùng SSID và mật khẩu. Đo thời gian tới khi kết nối lại và khi có IP. Thử lần nữa với kênh nguồn khác được phép, sau đó chỉ ngắt Internet của router nguồn để kiểm tra WiFi vẫn giữ liên kết. Lặp lại trên cả hai băng tần. Quét chủ động có thể làm gián đoạn thiết bị dùng cùng radio.
 

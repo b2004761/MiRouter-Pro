@@ -39,7 +39,8 @@ edit(watchdog,'static void\nwatchdog_on_timer(void)',(src/'recovery.h').read_tex
 edit(watchdog,'svc_timecheck();','''svc_timecheck();
     mr_check_uplink(1, IFNAME_5G_APCLI);
     mr_check_uplink(0, IFNAME_2G_APCLI);''')
-edit(d,'"preferred_lang", "CN"','"preferred_lang", "EN"')
+edit(d,'"preferred_lang", "CN"','"preferred_lang", "VI"')
+edit(t/'user/httpd/httpd.c','{"en", "EN"},','{"en", "EN"},\n\t{"vi", "VI"},')
 for key,a,b in [('upnp_enable_x',1,0),('http_access',0,2),('rt_radio_x',1,0),('wl_radio_x',1,0)]:
     edit(d,f'"{key}", "{a}"',f'"{key}", "{b}"')
 edit(w/'state.js','function show_banner(L3){', (src/'classic.js').read_text()+'\nfunction show_banner(L3){\n mrBanner();')
@@ -56,7 +57,13 @@ for page in w.rglob('*.asp'):
         text=text.replace('</head>', '<link rel="stylesheet" href="/mr-2027.css">\n</head>',1)
         page.write_text(text,errors='surrogateescape')
 dic=t/'user/www/dict/EN.footer'
-edit(dic.with_name('EN.header'),'LANG_EN=English','LANG_EN=Tiếng Việt')
+edit(dic.with_name('EN.header'),'LANG_EN=English','LANG_EN=English\nLANG_VI=Tiếng Việt')
+make=t/'user/www/Makefile'
+rules='\n'.join(x for x in make.read_text().splitlines() if '/www/EN.dict' in x)
+edit(make,rules,rules+'\n'+rules.replace('EN.footer','VI.footer').replace('EN.dict','VI.dict'))
+edit(dic,'Web_Title=ZVMODELVZ Wireless Router','Web_Title=MiRouter Pro 2027')
+dic=dic.with_name('VI.footer')
+shutil.copy(dic.with_name('EN.footer'),dic)
 vi=dict(line.split('=',1) for line in (src/'vi.txt').read_text().splitlines() if '=' in line)
 lines=dic.read_text().splitlines()
 missing=vi.keys()-{s.split('=')[0] for s in lines}
@@ -156,7 +163,21 @@ text=state.read_text()
 if text.count(schedule)!=3: sys.exit('Unexpected polling code')
 state.write_text(text.replace(schedule,'mrSchedule();'))
 
+# Empty SSID requests a passive all-network survey. The driver interprets
+# any nonempty value (including "1") as a specific network name.
 radio=t/'user/httpd/ralink.c'
+for rel in ('rtpci/3.0.X.X/mt76x2','rtsoc/2.7.X.X/rt2860v2'):
+    path=t/'proprietary/rt_wifi'/rel/'common/cmm_info.c'
+    data=path.read_bytes()
+    for before,after in [
+        (b'Ssid[MAX_LEN_OF_SSID +1];',b'Ssid[2*MAX_LEN_OF_SSID +3]; int mr_encoded = 0;'),
+        (b'sprintf(Ssid, "0x");',b'mr_encoded = 1; sprintf(Ssid, "0x");'),
+        (b'"%-33s", Ssid);',b'"%-*s", mr_encoded ? 67 : 33, Ssid);'),
+        (b'((MAX_LEN_OF_BSS_TABLE)*max_len) + 100',b'((MAX_LEN_OF_BSS_TABLE+1)*(max_len+48)) + 100'),
+        (b'if((strlen(msg)+100 ) >= BufLen)',b'if (strlen(msg)+max_len+48 >= BufLen || strlen(msg)+max_len+48 >= TotalLen)')]:
+        if data.count(before)!=1: sys.exit('Unexpected survey driver '+repr(before))
+        data=data.replace(before,after)
+    path.write_bytes(data.replace(b'(idx < 14) && (idx < pBss->SsidLen)',b'(idx < MAX_LEN_OF_SSID) && (idx < pBss->SsidLen)'))
 helper="""static void copy_field(char *dst, const char *line, int start, int width)
 {
     memcpy(dst, line + start, width);
@@ -170,6 +191,7 @@ for band in ('5g','2g'):
     start=s.index('ej_wl_scan_'+band+'(')
     end=s.index('\n}',start)
     block=s[start:end]
+    block=block.replace('"SiteSurvey=1"', '"SiteSurvey="')
     block=block[:block.index('#if defined(USE_WSC_WPS)')]+block[block.index('char site_chnl'):]
     block=block.replace('int len, line_len;', 'char *limit; int extra;')
     block=block.replace('memset(data, 0, 32);',
@@ -201,19 +223,43 @@ radio.write_text(s)
 # Translate visible text only. Preserve form values, API names and ASP directives.
 import json
 labels=json.loads((src/'literal-vi.json').read_text())
+extra={}
+def phrase(v,e):
+    if v==e: return v
+    if any(x in v+e for x in ('\n','\r')): raise ValueError(e)
+    key=extra.setdefault((v,e),'MR_UI_'+str(len(extra)))
+    return '<#'+key+'#>'
+translations={}
+for v,e in json.loads((src/'ui-en.json').read_text()).items():
+    for band in ('2,4 GHz','5 GHz'):
+        translations[v.replace('BAND',band)]=e.replace('BAND',band.replace(',','.'))
+custom=re.compile('|'.join(map(re.escape,sorted(translations,key=len,reverse=True))))
 def local_label(m):
     value=m[2]
-    return m[1]+value.replace(value.strip(),labels.get(value.strip(),value.strip()))+m[3]
+    k=value.strip()
+    if k in labels:
+        value=value.replace(k,phrase(labels[k],k))
+    return m[1]+value+m[3]
 patterns=[
     re.compile(r'(>)([^<>\n]{1,220})(?=<)()'),
     re.compile(r'((?:placeholder|title|alt)=")([^"<\n]+)(")'),
     re.compile(r"""((?:alert|confirm|prompt)\(\s*["'])([^"'\n]+)(["'])""")]
-for page in w.rglob('*'):
+for page in sorted(w.rglob('*')):
     if page.suffix not in ('.asp','.htm','.html','.js') or 'bootstrap' in page.parts or page.stat().st_size>150000:
         continue
     original=page.read_text(errors='surrogateescape')
     text=original
+    if page.name in ('MiRouter.asp','state.js','Advanced_WAN_Content.asp',
+                     'Advanced_WMode_Content.asp','Advanced_WMode2g_Content.asp',
+                     'Advanced_Wireless_Content.asp','Advanced_Wireless2g_Content.asp'):
+        text=custom.sub(lambda m:phrase(m[0],translations[m[0]]),text)
+    if page.name=='MiRouter.asp':
+        text=text.replace('lang="vi"','lang="'+phrase('vi','en')+'"')
     for pat in patterns:
         text=pat.sub(local_label,text)
     if text!=original:
         page.write_text(text,errors='surrogateescape')
+for index,lang in enumerate(('VI','EN')):
+    path=dic.with_name(lang+'.footer')
+    with path.open('a') as out:
+        out.write('\n'+''.join(key+'='+pair[index]+'\n' for pair,key in extra.items()))
