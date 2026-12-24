@@ -1,5 +1,20 @@
 # Thử nghiệm tốc độ MI-MINI 2027
 
+## Sau Build 11 · Kích sóng và thu WiFi 5 GHz
+
+Khi dùng cùng một radio để thu và phát, hai chặng chia sẻ thời gian truyền. Quét mạng cũng có thể làm gián đoạn lưu lượng trên radio đó. Ở **Kích sóng → Thu và phát lại**, chọn mạng, kiểm tra độ rộng nguồn và dùng **Dùng độ rộng kênh gợi ý từ lần quét này** nếu phù hợp. Nhấn **Áp dụng** để lưu. Bỏ chọn sẽ giữ cấu hình độ rộng hiện tại.
+
+Độ rộng nguồn lấy từ thông tin HT và VHT của lần quét. Kết quả 20, 40 hoặc 80 MHz mô tả hoạt động được công bố của điểm phát. Tốc độ PHY và tốc độ ứng dụng thực tế còn phụ thuộc tín hiệu, thiết bị khách và tải mạng. Với nguồn 80 MHz, phần mềm gợi ý 80 MHz nếu tín hiệu đủ mạnh và không thấy mạng mạnh khác trong nhóm kênh. Khi có nhiễu, thử 40 hoặc 20 MHz. Kênh 165 được giới hạn ở 20 MHz. Đây là ước lượng từ danh sách quét, chưa đo mức sử dụng sóng trực tiếp.
+
+Khi kết nối lại, MT76x2 bỏ địa chỉ điểm phát do chính driver chọn cho lần thử trước. Địa chỉ đặt thủ công vẫn được giữ. Bộ giám sát tạm bỏ qua radio đang quét. Với tùy chọn hoàn tác, bốn mẫu có liên kết liên tiếp sẽ xác nhận cấu hình mới. Nếu mất liên kết ngay trước mốc 90 giây, bộ giám sát có thể chờ thêm tối đa 30 giây để phân biệt mất sóng thoáng qua và lỗi kéo dài. Bộ giám sát lấy mẫu mỗi 10 giây nên thời gian thực tế có thể lệch một chu kỳ. Không tắt nguồn hoặc radio trong thời gian thử.
+
+### Đo trên máy thật
+
+1. Lưu cấu hình và tệp Build 11. Quản trị qua LAN. Dùng máy chủ iperf3 nối dây vào router nguồn và máy khách kết nối với MI-MINI qua đúng băng tần cần đo. Không chạy máy chủ trên MI-MINI.
+2. Giữ nguyên vị trí và thiết bị. Đo riêng Build 11 và bản mới với cùng thiết lập trước, sau đó mới thử độ rộng được gợi ý. Đo tải lên và tải xuống 30 giây, lặp ba lần, ghi trung vị Mbps và ping khi tải. Ghi thêm RSSI, PHY và CPU. Kiểm tra máy khách thực sự bám MI-MINI.
+3. Thử nguồn 5 GHz ở 20, 40 và 80 MHz với kênh được phép. Tắt nguồn WiFi một phút rồi bật lại, thử đổi kênh và chuyển giữa hai điểm phát cùng tên, cùng bảo mật và mật khẩu. Đo cả thời gian kết nối lại WiFi và thời gian có Internet. Thử riêng tình huống tắt Internet mà vẫn giữ WiFi.
+4. Đối chiếu với nhật ký trong **Giao diện và tiện ích**. Độ trễ HTTP đo tới trang quản trị. Lưu lượng tăng tốc phần cứng có thể không đi qua đầy đủ bộ đếm của hệ điều hành. Dùng phép đo ngoài router để kết luận.
+
 So sánh với Build 5, commit 67c36d4. Các thay đổi này chưa có số đo trên máy thật. Không dùng kết quả mô phỏng để suy ra Mbps.
 
 ## Khi chọn ưu tiên tốc độ

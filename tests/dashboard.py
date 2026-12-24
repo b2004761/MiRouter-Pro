@@ -114,6 +114,17 @@ with sync_playwright() as p:
             first=page.locator('#mrNetworks button').first
             assert 'WPA2PSK/AES' in first.inner_text()
             assert '11n' in first.inner_text()
+            if not suffix:
+                widths=page.evaluate("""()=>{
+                    const test=(c,s,w,near=[])=>mrRecommend(
+                      ['wifi','src',c,s,'WPA2PSK/AES','11a/n/ac',w],
+                      near.map((x,i)=>['wifi','ap'+i,x,71,'','11a/n/ac',20]),false).width;
+                    return [test(36,85,80),test(149,80,80),test(44,80,20),
+                      test(36,90,40),test(36,35,80),test(165,90,80),
+                      test(36,90,80,[44,44,48,48]),test(149,85,80,[36]),
+                      test(36,82,80,[36,36,40,40]),test(132,83,80)];
+                }""")
+                assert widths==[2,2,0,1,0,0,1,2,0,1],widths
             page.evaluate("mrSurvey('3')")
             assert page.evaluate("!mrScanning && mrLastScan>0")
             assert page.is_hidden('#mrSame')

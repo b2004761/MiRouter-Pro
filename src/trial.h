@@ -52,12 +52,32 @@ static void mr_monitor(int band,const char *iface)
 {
     static int prev[2]={-1,-1};
     static unsigned long since[2];
+    static unsigned long trial[2];
+    static unsigned int good[2],miss[2];
     const char *pending=band?"mr1_trial":"mr0_trial";
     const char *loss=band?"mr1_loss":"mr0_loss";
     int mode=nvram_wlan_get_int(band,"mode_x");
     int active=(mode==3||mode==4) && (band?is_radio_on_wl():is_radio_on_rt());
     int linked=active&&is_interface_up(iface)&&get_apcli_connected(iface);
     unsigned long now=uptime(),deadline=nvram_get_int(pending);
+    if (trial[band]!=deadline) {
+        trial[band]=deadline;
+        good[band]=miss[band]=0;
+    }
+    /* A manual survey temporarily leaves the source channel. Do not
+     * turn that into a loss event, competing reconnect or rollback. */
+    if ((unsigned long)nvram_get_int(band?"mr1_survey":"mr0_survey")>now)
+        return;
+    if (deadline) {
+        if (active && linked) {
+            good[band]++;
+            miss[band]=0;
+        } else {
+            good[band]=0;
+            if (active) miss[band]++;
+            else miss[band]=0;
+        }
+    }
     if (!active) {prev[band]=-1;since[band]=0;}
     if (active && prev[band]!=linked) {
         if (!linked) since[band]=now;
@@ -68,7 +88,9 @@ static void mr_monitor(int band,const char *iface)
         mr_event(band,linked?1:2);
         prev[band]=linked;
     }
-    if (deadline && now>=deadline) {
+    if (deadline && (good[band]>=4 || (now>=deadline &&
+        (!active || miss[band]>=3 || now>=deadline+30)))) {
+        if ((unsigned long)nvram_get_int(pending)!=deadline) return;
         nvram_set_int_temp(pending,0);
         if (active && !linked) {
             if (mr_transfer(band,2)) {

@@ -215,7 +215,7 @@ for before,after in [
     ('char site_signal[10];','char site_signal[10], security[24], phy_mode[10];'),
     ('memcpy(site_signal, sp+80, 9);','memcpy(site_signal, sp+80, 9);\n\t\t\tmr_scan_fields(sp, 80, security, phy_mode);'),
     (r'\"%s\"]", ssid_str, trim_r(site_bssid), trim_r(site_chnl), trim_r(site_signal));',
-     r'\"%s\", \"%s\", \"%s\"]", ssid_str, trim_r(site_bssid), trim_r(site_chnl), trim_r(site_signal), security, phy_mode);')]:
+     r'\"%s\", \"%s\", \"%s\", %d]", ssid_str, trim_r(site_bssid), trim_r(site_chnl), trim_r(site_signal), security, phy_mode, mr_scan_width(sp, op));')]:
     if s.count(before)!=2: sys.exit('Survey mismatch '+before)
     s=s.replace(before,after)
 radio.write_text(s)

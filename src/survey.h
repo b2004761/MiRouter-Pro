@@ -8,6 +8,20 @@ static int mr_hex(unsigned char c)
     return -1;
 }
 
+static int mr_scan_width(const char *row, const char *end)
+{
+    int pos;
+    if (end-row < 110) return 0;
+    pos = 106 + (memcmp(row+89,"11a/n/ac",8)==0);
+    if (end-row < pos+4 || row[pos]!='@' || row[pos+2]!='0') return 0;
+    switch (row[pos+1]) {
+    case '2': return 20;
+    case '4': return 40;
+    case '8': return 80;
+    default: return 0;
+    }
+}
+
 /* Driver may expand a non-ASCII SSID to 0x plus up to 64 hex digits.
  * Only decode when expansion beyond the normal column is unambiguous. */
 static char *mr_scan_next(char **cursor, char *end, char *ssid, int *extra)

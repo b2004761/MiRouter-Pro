@@ -33,19 +33,43 @@
 <script>
 var mrScanning=false,mrLastScan=0;
 var mrChoice=null;
+function mrRecommend(source,rows,two){
+ var channel=+source[2],signal=+source[3],advertised=+source[6];
+ var max=two?1:2;
+ var start=channel>=149?149:36;
+ var block=start+16*Math.floor((channel-start)/16);
+ var pair=start+8*Math.floor((channel-start)/8);
+ if(two&&channel===14)max=0;
+ if(!two){
+   if([36,52,100,116,132,149].indexOf(block)<0||(channel-start)%4||channel===140||channel===144)max=0;
+   else if(block===132||!/ac/i.test(source[5]||''))max=1;
+ }
+ if(advertised===20)max=0;
+ if(advertised===40||!advertised)max=Math.min(max,1);
+ var busy=0,close=0;
+ rows.forEach(function(r){
+   if(!r[1]||r[1]===source[1]||+r[3]<45)return;
+   var ch=+r[2],span=+r[6]||20;
+   if(two){
+     if(Math.abs(ch-channel)<(span===40?9:5)){busy++;close++}
+   }else if(ch>=block&&ch<block+16){
+     busy++;
+     if(span===80||(ch>=pair&&ch<pair+8))close++;
+   }
+ });
+ if(signal<40||close>=4||(two&&(busy||signal<65)))max=0;
+ else if(busy||signal<65)max=Math.min(max,1);
+ return {width:max,busy:busy};
+}
 function mrWidth(){
  var out=document.getElementById('mrBW'), hint=document.getElementById('mrHint');
  out.disabled=true;hint.textContent='';
  if(!mrChoice||document.form.PREFIX_mode_x.value!=='4')return;
- var two='PREFIX'==='rt',channel=+mrChoice[2],signal=+mrChoice[3];
- var busy=wds_aplist.filter(function(r){
-   return r[1]&&r[1]!==mrChoice[1]&&+r[3]>=45&&
-     (two?Math.abs(+r[2]-channel)<5:Math.floor((+r[2]-(channel>=149?149:36))/16)===Math.floor((channel-(channel>=149?149:36))/16));
- }).length;
- var width=signal<40||busy>=4?0:two?(busy||signal<65?0:1):(!busy&&signal>=65&&/ac/i.test(mrChoice[5]||'')?2:1);
+ var result=mrRecommend(mrChoice,wds_aplist,'PREFIX'==='rt');
+ var width=result.width,busy=result.busy;
  out.value=String(width);
  out.disabled=!document.getElementById('mrAdapt').checked;
- hint.textContent='<#MR_UI_suggest#> '+['20','20/40','20/40/80'][width]+' MHz · '+busy+' <#MR_UI_neighbors#>';
+ hint.textContent=(mrChoice[6]?'<#MR_UI_sourceWidth#> '+mrChoice[6]+' MHz · ':'')+'<#MR_UI_suggest#> '+['20','20/40','20/40/80'][width]+' MHz · '+busy+' <#MR_UI_neighbors#>';
 }
 function mrValidSSID(field){
  var bytes;
@@ -169,7 +193,7 @@ function mrNetworks(){
    button.className='btn';
    var title=document.createElement('b'),detail=document.createElement('small');
    title.textContent=(row[0]||'SSID ẩn')+' · '+row[3]+'% · Kênh '+row[2];
-   detail.textContent=row[1]+' · '+(row[4]||'Chưa rõ bảo mật')+(row[5]?' · '+row[5]:'');
+   detail.textContent=row[1]+' · '+(row[4]||'Chưa rõ bảo mật')+(row[5]?' · '+row[5]:'')+(row[6]?' · '+row[6]+' MHz':'');
    button.appendChild(title);
    button.appendChild(detail);
    button.onclick=function(){

@@ -1,4 +1,5 @@
-back|Khôi phục cấu hình kích sóng cũ nếu sau 90 giây vẫn chưa liên kết|Restore previous repeater settings if still disconnected after 90 seconds
+back|Khôi phục cấu hình cũ sau 90 giây nếu kết nối mới thất bại. Chờ thêm nếu sóng vừa ngắt.|Restore previous settings after 90 seconds if the new link fails. Allow extra time for brief interruptions.
+sourceWidth|Độ rộng nguồn|Source width
 adapt|Dùng độ rộng kênh gợi ý từ lần quét này|Use the channel width suggested by this scan
 suggest|Đề xuất|Suggested
 neighbors|mạng lân cận mạnh|strong nearby networks

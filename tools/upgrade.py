@@ -71,7 +71,11 @@ update_variables_ex(''')
         start=txt.index('ej_wl_scan_'+b+'(')
         end=txt.index('\n}',start)
         block=txt[start:end]
+        survey='"mr1_survey"' if b=='5g' else '"mr0_survey"'
+        block=block.replace('sleep(5);','nvram_set_int_temp('+survey+', uptime()+18);\n\tsleep(5);')
         block=block.replace('sleep(5);','usleep(250000);')
+        block=block.replace('dbg("errors in getting site survey result','nvram_set_int_temp('+survey+', 0);\n\t\tdbg("errors in getting site survey result')
+        block=block.replace('retval += websWrite(wp, "[");','nvram_set_int_temp('+survey+', 0);\n    retval += websWrite(wp, "[");')
         block=re.sub(r'if \(!strlen\(ssid_str\)\)\s*strcpy\(ssid_str, "\?\?\?"\);','',block)
         block=block.replace('retval += websWrite(wp, "[");',r'''if (!wrq.u.data.length)
             return websWrite(wp, "[[\"\", \"\", \"\", \"\", \"BUSY\"]]");
@@ -83,6 +87,24 @@ update_variables_ex(''')
         root=t/'proprietary/rt_wifi'/rel
         info=root/'common/cmm_info.c'
         data=info.read_bytes()
+        # Carry the operating width, not just the AP's PHY capability.
+        # Append before WPS so older consumers still see the original fields.
+        marker=b'sprintf(msg+strlen(msg),"%-3s", " In");'
+        assert data.count(marker)==1
+        data=data.replace(marker,marker+b'''
+        {
+            int width=20;
+            if (pBss->AddHtInfoLen && pBss->AddHtInfo.AddHtInfo.RecomWidth &&
+                (pBss->AddHtInfo.AddHtInfo.ExtChanOffset==EXTCHA_ABOVE ||
+                 pBss->AddHtInfo.AddHtInfo.ExtChanOffset==EXTCHA_BELOW))
+                width=40;
+#ifdef DOT11_VHT_AC
+            if (pBss->vht_op_len && pBss->vht_op_ie.vht_op_info.ch_width==1)
+                width=80;
+#endif
+            sprintf(msg+strlen(msg),"@%d",width);
+        }''')
+        data=data.replace(b'+max_len+48',b'+max_len+56').replace(b'(max_len+48)',b'(max_len+56)')
         pattern=rb'while \(\(ScanRunning\(pAdapter\) == TRUE\) && \(WaitCnt\+\+ < 200\)\)\s*OS_WAIT\(500\);'
         data,n=re.subn(pattern,b'''while (ScanRunning(pAdapter) && WaitCnt++ < 150)
         OS_WAIT(100);
@@ -99,9 +121,27 @@ update_variables_ex(''')
         ap=root/'ap/ap_apcli.c'
         sort=b'BssTableSortByRssi(pSsidBssTab, TRUE);'
         data=ap.read_bytes()
+        sentinel=b'NdisZeroMemory(&pSsidBssTab->BssEntry[pSsidBssTab->BssNr], sizeof(BSS_ENTRY));'
+        assert data.count(sentinel)==1
+        data=data.replace(sentinel,b'if (pSsidBssTab->BssNr < MAX_LEN_OF_BSS_TABLE)\n\t\t'+sentinel)
         assert data.count(sort)==1
         pref=(src/'prefer.h').read_bytes()
         if rel.startswith('rtpci'):
+            # A BSSID chosen automatically is only valid for this attempt.
+            # Preserve the explicit BSSID from profile/iwpriv configuration.
+            header=root/'include/rtmp.h'
+            cfg=root/'ap/ap_cfg.c'
+            decl=b'UCHAR CfgApCliBssid[MAC_ADDR_LEN];'
+            clear=b'NdisZeroMemory(pAd->ApCfg.ApCliTab[ifIndex].CfgApCliBssid, MAC_ADDR_LEN);'
+            assign=b'NdisCopyMemory(pAd->ApCfg.ApCliTab[ifIndex].CfgApCliBssid, Bssid, MAC_ADDR_LEN);'
+            assert header.read_bytes().count(decl)==cfg.read_bytes().count(clear)==data.count(assign)==1
+            header.write_bytes(header.read_bytes().replace(decl,decl+b'\n\tBOOLEAN mr_auto_bssid;'))
+            cfg.write_bytes(cfg.read_bytes().replace(clear,clear+b'\n\tpAd->ApCfg.ApCliTab[ifIndex].mr_auto_bssid = FALSE;'))
+            data=data.replace(assign,assign+b'\n\tpAd->ApCfg.ApCliTab[ifIndex].mr_auto_bssid = TRUE;')
+            release=(src/'release_auto.h').read_bytes()
+            for anchor in [sort,b'NdisZeroMemory(&pSsidBssTab->BssEntry[--pSsidBssTab->BssNr], sizeof(BSS_ENTRY));']:
+                assert data.count(anchor)==1
+                data=data.replace(anchor,release+b'\n\t'+anchor)
             pref=b'if (MAC_ADDR_EQUAL(pApCliEntry->CfgApCliBssid, ZERO_MAC_ADDR)) {\n'+pref+b'\n}'
         ap.write_bytes(data.replace(sort,sort+b'\n'+pref))
     for i,lang in enumerate(['VI','EN']):
