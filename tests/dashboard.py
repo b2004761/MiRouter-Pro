@@ -65,6 +65,9 @@ with sync_playwright() as p:
                 assert page.locator('#tabMenu li').count()>=5
                 band='rt' if '2g' in name else 'wl'
                 value=page.input_value('[name='+band+'_HT_BW]')
+                if band=='wl':
+                    page.click('#mrBalanced')
+                    assert page.input_value('[name=wl_HT_BW]')=='1'
                 for button,expected in [('mrNarrow','0'),('mrWide','1' if band=='rt' else '2'),('mrOriginal',value)]:
                     page.click('#'+button)
                     assert page.evaluate("new FormData(document.form).get('"+band+"_HT_BW')")==expected
@@ -102,6 +105,9 @@ with sync_playwright() as p:
             first=page.locator('#mrNetworks button').first
             assert 'WPA2PSK/AES' in first.inner_text()
             assert '11n' in first.inner_text()
+            page.check('#mrSeek')
+            assert page.is_checked('[name=auto_seek_fake]')
+            assert page.input_value('[name='+prefix+'_sta_auto]')=='1'
             page.evaluate("""p=>{
                 document.form[p+'_sta_auth_mode'].selectedIndex=1;
                 change_sta_auth_mode(1);

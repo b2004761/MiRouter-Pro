@@ -4,17 +4,39 @@
 <button type="button" class="btn btn-primary" onclick="mrSurvey('4')">Thu và phát lại</button>
 <button type="button" class="btn" onclick="mrSurvey('3')">Chỉ thu</button>
 <div id="mrNetworks" role="status"></div>
+<div id="mrRecovery" hidden>
+<label><input type="checkbox" id="mrSeek"> Tự tìm lại kênh khi WiFi nguồn đổi kênh</label>
+<p>Để giảm tải khi kích sóng, thử thu trên một băng tần và phát trên băng tần còn lại.</p>
+</div>
 <details><summary>Hướng dẫn kết nối và cấu hình WISP</summary>
 <p>Chọn mạng, kiểm tra kênh và cách mã hóa, rồi nhập mật khẩu bên dưới. Nên cấu hình qua cáp LAN.</p>
+<p>Nếu router nguồn dùng WiFi 6, chọn chế độ hỗn hợp cho phép WiFi 5 trên 5 GHz hoặc WiFi 4 trên 2,4 GHz. MI-MINI cần mạng tương thích WPA2-Personal/AES và không kết nối được với mạng chỉ dùng WPA3.</p>
 <div class="mrHelp">NATIVE_HELP</div>
 <p>Với cầu LAN, chỉ dùng một máy chủ DHCP. Với WISP, đặt LAN khác dải mạng nguồn. Sau khi áp dụng, kiểm tra Internet trước khi thiết lập <a href="/Advanced_WirelessOTHER_Content.asp">băng tần còn lại</a>.</p>
 </details>
 </section>
 <script>
+var mrScanning=false;
+window.addEventListener('load',function(){
+ var seek=document.getElementById('mrSeek'),form=document.form;
+ function syncSeek(){
+   seek.checked=form.PREFIX_sta_auto.value==='1';
+   document.getElementById('mrRecovery').hidden=!/^[34]$/.test(form.PREFIX_mode_x.value);
+ }
+ seek.onchange=function(){
+   form.auto_seek_fake.checked=seek.checked;
+   click_auto_seek(seek);
+ };
+ form.auto_seek_fake.addEventListener('change',syncSeek);
+ form.PREFIX_mode_x.addEventListener('change',syncSeek);
+ syncSeek();
+});
 function mrSurvey(mode){
+ if(mrScanning)return;
  var field=document.form.PREFIX_mode_x;
  field.value=mode;
  change_wireless_bridge();
+ document.getElementById('mrRecovery').hidden=false;
  document.getElementById('mrNetworks').textContent='Đang quét…';
  rescan();
 }

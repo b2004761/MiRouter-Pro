@@ -100,6 +100,13 @@ for suffix, prefix, band in [('2g','rt','2,4 GHz'),('','wl','5 GHz')]:
     page.write_text(text[:start]+helper.replace('NATIVE_HELP',help_html)+text[end+6:])
     edit(page,'function setClientIP(num){',"""function setClientIP(num){
     mrSelectSource(wds_aplist[num]);""")
+    edit(page,'function rescan(){','function rescan(){\n if(mrScanning)return;')
+    edit(page,'function wds_scan(){','function wds_scan(){\n if(mrScanning)return;\n mrScanning=true;')
+    edit(page,"url: '/wds_aplist", """cache:false, timeout:30000,
+        complete:function(){mrScanning=false;},
+        url: '/wds_aplist""")
+    edit(page,'wds_aplist[i][0] = decodeURIComponent(wds_aplist[i][0]);',
+         'try { wds_aplist[i][0] = decodeURIComponent(wds_aplist[i][0]); } catch(e) { /* Keep raw SSID */ }')
     edit(page,'setTimeout("wds_scan();", 1000);',"""document.getElementById('mrNetworks').textContent='Quét thất bại. Chọn lại chế độ để thử lại.';""")
     edit(page,'success: function(response){\n\t\t\tshowLANIPList();','success: function(response){\n\t\t\tshowLANIPList(); mrNetworks();')
     edit(page,"+show_name+","+$j('<span>').text(show_name).html()+")

@@ -16,6 +16,12 @@ Trong kernel, ngưỡng xét chuyển luồng sang phần cứng giảm từ 20 
 
 Trên WiFi 5 GHz, chọn Ưu tiên tốc độ để thử 20/40/80 MHz khi ở gần router. Trên 2,4 GHz, lựa chọn tương ứng là 20/40 MHz. Giảm nhiễu chọn 20 MHz. Tốc độ còn phụ thuộc kênh khả dụng và máy khách. Hoàn tác khôi phục độ rộng khi mở trang trước khi áp dụng. Không đổi mã vùng, công suất, SSID hoặc bảo mật. Nếu thu và phát trên cùng radio, hai chiều cùng chia sẻ thời gian phát sóng. Thử thu và phát ở hai băng tần khác nhau nếu phù hợp.
 
+## Kích sóng và kết nối với router WiFi 6
+
+MI-MINI dùng WiFi 5 trên 5 GHz và WiFi 4 trên 2,4 GHz. Với router WiFi 6, dùng SSID cho phép 802.11ac và WPA2-Personal/AES trên 5 GHz. Có thể tạo SSID tương thích riêng để giữ nguyên cấu hình WPA3 của mạng chính. Khi không thấy mạng, kiểm tra radio 5 GHz và thử kênh 36, 40, 44 hoặc 48 nếu được phép tại nơi sử dụng.
+
+Chọn Cân bằng trên 5 GHz để thử 20/40 MHz khi 80 MHz thiếu ổn định. Khi mạng nguồn tự đổi kênh, bật Tự tìm lại kênh rồi Áp dụng. Tùy chọn này dùng chức năng ApCliAutoConnect có sẵn của driver. Nếu nguồn cố định kênh và việc dò kênh gây gián đoạn, bỏ chọn và đặt đúng kênh nguồn. Khi thử Chỉ thu, quản trị qua dây LAN để tránh mất kết nối.
+
 ## Đo đối chứng
 
 1. Giữ cố định vị trí, kênh, máy khách, máy chủ và dây mạng. Kiểm tra liên kết Ethernet 100 Mbps song công toàn phần. Tách bài đo LAN nội bộ và bài đo qua WAN. Dùng máy chủ iperf3 riêng trong mạng thử nghiệm, không chạy máy chủ trên router.

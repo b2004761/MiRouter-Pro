@@ -1,5 +1,6 @@
 <div class="mrWidth">
 <button type="button" class="btn btn-small" id="mrWide">Ưu tiên tốc độ</button>
+<button type="button" class="btn btn-small" id="mrBalanced" hidden>Cân bằng 20/40 MHz</button>
 <button type="button" class="btn btn-small" id="mrNarrow">Giảm nhiễu</button>
 <button type="button" class="btn btn-small" id="mrOriginal">Hoàn tác</button>
 <p role="status" id="mrWidthInfo">BAND_HINT</p>
@@ -19,6 +20,11 @@ window.addEventListener('load',function(){
    info.textContent='Đã chọn '+field.options[field.selectedIndex].text+'. Nhấn Áp dụng để lưu. WiFi có thể ngắt trong giây lát.';
  }
  document.getElementById('mrWide').onclick=function(){selectWidth('WIDE_VALUE')};
+ var balanced=document.getElementById('mrBalanced');
+ if('WIDE_VALUE'==='2'){
+   balanced.hidden=false;
+   balanced.onclick=function(){selectWidth('1')};
+ }else balanced.parentNode.removeChild(balanced);
  document.getElementById('mrNarrow').onclick=function(){selectWidth('0')};
  document.getElementById('mrOriginal').onclick=function(){selectWidth(original)};
  field.addEventListener('change',function(){info.textContent='BAND_HINT'});
