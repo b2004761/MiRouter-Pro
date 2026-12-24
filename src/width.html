@@ -1,0 +1,26 @@
+<div class="mrWidth">
+<button type="button" class="btn btn-small" id="mrWide">Ưu tiên tốc độ</button>
+<button type="button" class="btn btn-small" id="mrNarrow">Giảm nhiễu</button>
+<button type="button" class="btn btn-small" id="mrOriginal">Hoàn tác</button>
+<p role="status" id="mrWidthInfo">BAND_HINT</p>
+</div>
+<script>
+window.addEventListener('load',function(){
+ var field=document.form.PREFIX_HT_BW, original=field.value;
+ var info=document.getElementById('mrWidthInfo');
+ function selectWidth(value){
+   var option=Array.prototype.find.call(field.options,function(o){return o.value===value&&!o.disabled});
+   if(!option||field.disabled){
+     info.textContent='Chế độ WiFi hiện tại không hỗ trợ độ rộng này.';
+     return;
+   }
+   field.value=value;
+   field.dispatchEvent(new Event('change',{bubbles:true}));
+   info.textContent='Đã chọn '+field.options[field.selectedIndex].text+'. Nhấn Áp dụng để lưu. WiFi có thể ngắt trong giây lát.';
+ }
+ document.getElementById('mrWide').onclick=function(){selectWidth('WIDE_VALUE')};
+ document.getElementById('mrNarrow').onclick=function(){selectWidth('0')};
+ document.getElementById('mrOriginal').onclick=function(){selectWidth(original)};
+ field.addEventListener('change',function(){info.textContent='BAND_HINT'});
+});
+</script>

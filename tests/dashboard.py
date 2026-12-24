@@ -7,7 +7,7 @@ web=Path(sys.argv[1]).resolve()
 labels=dict(s.split('=',1) for s in (web/'EN.dict').read_text().splitlines() if '=' in s)
 nv=dict(hw_nat_mode='2',wan_dnsenable_x='1',x_DHCPClient='1',lan_ipaddr='192.168.2.1',lan_netmask='255.255.255.0',log_float_ui='0',sw_mode='1',wan_proto='dhcp',nvram_manual='0',firmver_sub='3.4.3.9 · MI-MINI')
 for prefix in ('rt_','wl_'):
-    nv.update({prefix+k:v for k,v in dict(radio_x='1',guest_enable='0',radio_date_x='1111111',radio_time_x='00002359',radio_time2_x='00002359',ssid='MiRouter_Pro',wpa_psk='demoOnly123',wpa_mode='2',auth_mode='psk',crypto='aes',country_code='GB',gmode='5',closed='0',channel='6' if prefix=='rt_' else '36',TxPower='100',wpa_gtk_rekey='3600',wep_x='0',HT_BW='1',ht_bw='1').items()})
+    nv.update({prefix+k:v for k,v in dict(radio_x='1',guest_enable='0',radio_date_x='1111111',radio_time_x='00002359',radio_time2_x='00002359',ssid='MiRouter_Pro',wpa_psk='demoOnly123',wpa_mode='2',auth_mode='psk',crypto='aes',country_code='GB',gmode='5' if prefix=='rt_' else '4',closed='0',channel='6' if prefix=='rt_' else '36',TxPower='100',wpa_gtk_rekey='3600',wep_x='0',HT_BW='1',ht_bw='1').items()})
 status=dict(lavg='0.01 0.02 0.04',uptime=dict(days=0,hours=1,minutes=25),ram=dict(total=126724,free=95420,used=31304,buffers=3000,cached=4100),swap=dict(sw_total=0,sw_free=0),cpu=dict(busy=12,total=100,user=6,nice=0,system=6,idle=88,iowait=0,irq=0,sirq=0),wifi2=dict(state=1,guest=0),wifi5=dict(state=1,guest=0))
 def hook(m):
     x=m[1].strip()
@@ -63,6 +63,12 @@ with sync_playwright() as p:
                 assert page.is_visible('#applyButton')
                 assert page.locator('form[name=form]').get_attribute('action')=='/start_apply.htm'
                 assert page.locator('#tabMenu li').count()>=5
+                band='rt' if '2g' in name else 'wl'
+                value=page.input_value('[name='+band+'_HT_BW]')
+                for button,expected in [('mrNarrow','0'),('mrWide','1' if band=='rt' else '2'),('mrOriginal',value)]:
+                    page.click('#'+button)
+                    assert page.evaluate("new FormData(document.form).get('"+band+"_HT_BW')")==expected
+                    assert page.input_value('[name='+band+'_TxPower]')=='100'
         page.wait_for_function("mrHistory.length > 0",timeout=10000)
         assert '%' in page.inner_text('#mrSample')
         page.select_option('#mrInterval','5')

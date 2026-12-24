@@ -32,6 +32,7 @@ NF!=3 || seen[$1]++ || split($1,a,"[.]")!=4 {exit 1}
 {for(i=1;i<=4;i++) if(a[i]!~/^(0|[1-9][0-9]?[0-9]?)$/ || a[i]>255) exit 1
 for(i=2;i<=3;i++) if($i!~/^[1-9][0-9]*$/ || $i<64 || $i>100000) exit 1}' || exit 2
 modprobe sch_htb || :
+modprobe sch_fq_codel || :
 modprobe cls_u32 || :
 modprobe xt_CLASSIFY || :
 for dev in br0 "$wan"; do
@@ -53,6 +54,12 @@ for rule do
  rates=${rule#*,}
  tc class add dev br0 parent 71: classid 71:$n htb rate "${rates%,*}kbit" quantum 1514
  tc class add dev "$wan" parent 71: classid 71:$n htb rate "${rates#*,}kbit" quantum 1514
+ # Bound queue memory on 128 MiB boards. Leave the HTB default if unsupported.
+ for dev in br0 "$wan"; do
+   if ! tc qdisc add dev "$dev" parent 71:$n fq_codel limit 64 flows 64; then
+     echo "FQ-CoDel unavailable for $dev, retaining HTB" >&2
+   fi
+ done
  tc filter add dev br0 parent 71: protocol ip prio "$n" u32 match ip dst "$ip/32" flowid 71:$n
  iptables -t mangle -A MRPRO_UP -s "$ip/32" -o "$wan" -j CLASSIFY --set-class "71:$n"
  n=$((n+1))

@@ -23,6 +23,9 @@ with tempfile.TemporaryDirectory() as folder:
     assert not run('--down')
     assert not (p/'active').exists()
     lines=log.read_text()
+    for dev in ('br0','eth1'):
+        for minor in ('10','11'):
+            assert f'tc qdisc add dev {dev} parent 71:{minor} fq_codel limit 64 flows 64' in lines
     for s in ('dst 192.168.2.5/32','-s 192.168.2.6/32','5000kbit','20000kbit','--set-class 71:11'):
         assert s in lines
 print('QoS mock tests passed')

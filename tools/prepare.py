@@ -27,6 +27,8 @@ def edit(path, before, after):
     path.write_text(s.replace(before,after))
 edit(kernel,'CONFIG_MTD_STORE_PART_SIZ=0x80000','CONFIG_MTD_STORE_PART_SIZ=0x40000')
 edit(kernel,'CONFIG_RALINK_MT7620_PLL600=y','# CONFIG_RALINK_MT7620_PLL600 is not set')
+# MT7620 PPE checks this rate (packets/s) before binding eligible flows.
+edit(kernel,'CONFIG_RA_HW_NAT_BINDING_THRESHOLD=20','CONFIG_RA_HW_NAT_BINDING_THRESHOLD=12')
 h=t/'user/shared/defaults.h'
 for octet in (1,100,244):
     edit(h,f'"192.168.1.{octet}"',f'"192.168.2.{octet}"')
@@ -82,6 +84,13 @@ edit(w/'state.js',"var theme=document.createElement('script');\n theme.src='/mr-
 edit(w/'state.js','$("footer").innerHTML = footer_code;', '''$("footer").innerHTML = footer_code + '<div style="text-align:center;padding:10px;font-weight:bold">Design by Trường</div>';''')
 
 for suffix, prefix, band in [('2g','rt','2,4 GHz'),('','wl','5 GHz')]:
+    radio_page=w/f'Advanced_Wireless{suffix}_Content.asp'
+    hint=('Ở nơi đông mạng, thử 20 MHz. Khi ít nhiễu, dùng 20/40 MHz.' if suffix else
+          'Gần router, dùng 20/40/80 MHz với thiết bị hỗ trợ WiFi 5. Khi nhiễu, thử 40 hoặc 20 MHz.')
+    controls=(src/'width.html').read_text().replace('PREFIX',prefix).replace('BAND_HINT',hint).replace('WIDE_VALUE','1' if suffix else '2')
+    html=radio_page.read_text()
+    pos=html.index('</select>',html.index(f'<select name="{prefix}_HT_BW"'))+len('</select>')
+    radio_page.write_text(html[:pos]+controls+html[pos:])
     page = w/f'Advanced_WMode{suffix}_Content.asp'
     helper = (src/'repeater.html').read_text().replace('PREFIX',prefix).replace('BAND',band).replace('OTHER','' if suffix else '2g')
     text=page.read_text()

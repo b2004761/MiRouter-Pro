@@ -17,7 +17,7 @@ function mrShowSpeed(){
  document.getElementById('mrFast').setAttribute('aria-pressed',String(fast));
  document.getElementById('mrLimit').setAttribute('aria-pressed',String(qos));
  document.getElementById('mrSpeedInfo').textContent=qos?
- 'Tắt NAT phần cứng để áp dụng giới hạn. Tốc độ tối đa có thể giảm.':
+ 'QoS dùng HTB và FQ-CoDel để hạn chế độ trễ khi tải nặng. NAT phần cứng sẽ tắt, tốc độ tối đa có thể giảm.':
  (fast?'Tăng tốc TCP và UDP qua LAN và WiFi. ':'NAT phần cứng đang được chọn. ')+
  'Các giới hạn QoS sẽ tạm dừng, danh sách vẫn được lưu.';
  document.form.mr_paused.value=qos?'0':'1';

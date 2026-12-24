@@ -135,3 +135,6 @@ body.mrClassic{background:#192531;color:#1b2e42;font:14px/1.5 Arial,sans-serif}
 .mrClassic #mrLimits textarea{box-sizing:border-box;width:100%}
 .mrClassic #mrLimits p{font-size:13px;line-height:1.5;max-width:38em;margin:6px 0}
 @media(max-width:690px){.mrClassic #mrLimits>td,.mrClassic #mrLimits>th{display:block;width:100%!important;box-sizing:border-box}}
+.mrWidth{max-width:330px;margin-top:6px}
+.mrWidth button{margin:2px 0}
+.mrWidth p{font-size:13px;line-height:1.45;margin:5px 0 0}

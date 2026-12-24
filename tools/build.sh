@@ -27,7 +27,9 @@ grep -Fx 'CONFIG_MTD_STORE_PART_SIZ=0x40000' work/trunk/linux-3.4.x/.config
 grep -Fx 'CONFIG_RT2880_FLASH_16M=y' work/trunk/linux-3.4.x/.config
 if grep -q '^CONFIG_RALINK_MT7620_PLL600=y' work/trunk/linux-3.4.x/.config; then exit 1; fi
 cp work/trunk/linux-3.4.x/.config out/kernel.config
-for mod in rt2860v2_ap mt76x2_ap hw_nat; do
+grep -Fx 'CONFIG_RA_HW_NAT_BINDING_THRESHOLD=12' out/kernel.config
+grep -Fx 'CONFIG_RA_HW_NAT_WIFI=y' out/kernel.config
+for mod in rt2860v2_ap mt76x2_ap hw_nat sch_fq_codel; do
   find work/check/lib/modules -name "$mod.ko" | grep .
 done
 if [[ $variant == ADVANCED ]]; then find work/check -type f -name openvpn -perm /111 | grep .; fi
