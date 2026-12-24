@@ -1,0 +1,82 @@
+<section id="mrLive">
+<h3><#MR_UI_link#></h3>
+<select id="mrBand" aria-label="<#MR_UI_band#>"><option value="1">5 GHz</option><option value="0">2.4 GHz</option></select>
+<b id="mrState" role="status"></b>
+<p id="mrSignal"></p>
+<p id="mrTraffic"></p>
+<canvas id="mrGraph" width="650" height="118" style="width:100%;display:block" aria-label="<#MR_UI_link#>"></canvas>
+<small><span style="color:#67cdff">↓ Mbps</span> · <span style="color:#65e8ac">↑ Mbps</span> · <span style="color:#ffcd75">HTTP ms</span> · <#MR_UI_rtt#></small>
+<p id="mrBase"></p>
+<button type="button" class="btn" id="mrMark"><#MR_UI_mark#></button>
+<button type="button" class="btn" id="mrReconnect" disabled><#MR_UI_retry#></button>
+<button type="button" class="btn" id="mrProbe"><#MR_UI_probe#></button>
+<p id="mrDiagnosis" role="status"></p>
+<small><#MR_UI_probeInfo#></small>
+<details><summary><#MR_UI_events#></summary><ol id="mrEvents"></ol></details>
+</section>
+<script>
+(function(){
+ var el=function(id){return document.getElementById(id)},band=el('mrBand'),last=null,hist=[],pending=false,selected=false;
+ var notes=['','<#MR_UI_connected#>','<#MR_UI_down#>','<#MR_UI_retry#>','<#MR_UI_restored#>','<#MR_UI_kept#>','<#MR_UI_failed#>'];
+ function mean(){
+   if(!hist.length)return '';
+   return hist.reduce(function(total,row){return total.map(function(n,i){return n+row[i]})},[0,0,0])
+     .map(function(n,i){return ['↓ ','↑ ','HTTP '][i]+(n/hist.length).toFixed(2)+[' Mbps',' Mbps',' ms'][i]}).join(' · ');
+ }
+ function baseline(){
+   try{el('mrBase').textContent=localStorage.getItem('mr-ref-'+band.value)||''}catch(e){}
+ }
+ function draw(){
+   var c=el('mrGraph').getContext('2d');c.clearRect(0,0,650,118);
+   var peak=Math.max.apply(null,[1].concat(hist.map(function(v){return Math.max(v[0],v[1])})));
+   var lag=Math.max.apply(null,[1].concat(hist.map(function(v){return v[2]})));
+   ['#67cdff','#65e8ac','#ffcd75'].forEach(function(col,k){
+     c.beginPath();c.lineWidth=2;c.strokeStyle=col;
+     hist.forEach(function(v,i){c.lineTo(646-(hist.length-i-1)*10,113-105*v[k]/(k===2?lag:peak))});c.stroke();
+   });
+   el('mrTraffic').textContent=mean()+' · n='+hist.length+' · max '+peak.toFixed(1)+' Mbps / '+lag+' ms';
+ }
+ function reset(){last=null;hist=[];draw();baseline()}
+ function render(data,ms){
+   if(!selected){if(!data.links[1].up&&data.links[0].up)band.value='0';selected=true;reset()}
+   var l=data.links[+band.value],now=performance.now();
+   el('mrState').textContent=(!l.active?'<#MR_UI_idle#>':l.up?notes[1]:notes[2])+(l.trial?' · <#MR_UI_trial#>':'');
+   el('mrReconnect').disabled=!l.active;
+   el('mrSignal').textContent='RSSI '+(l.rssi||'—')+' dBm · <#MR_UI_ch#> '+(l.ch||'—')+' · PHY '+(l.rate||'—')+' Mbps · <#MR_UI_duration#> '+(l.loss||'—')+' s · NAT '+data.nat+' · hw_nat '+(data.module?'✓':'—');
+   if(last&&l.up&&last.up&&now-last.time>0&&now-last.time<15000&&l.rx>=last.rx&&l.tx>=last.tx){
+     var factor=0.008/(now-last.time);
+     hist.push([(l.rx-last.rx)*factor,(l.tx-last.tx)*factor,ms]);if(hist.length>60)hist.shift();
+   }
+   last={time:now,rx:l.rx,tx:l.tx,up:l.up};draw();
+   var d=data.diag;
+   el('mrDiagnosis').textContent='Internet '+(['<#MR_UI_no#>','OK','—'][data.net]||'—')+(d[0]?' · IP '+(d[1]?'OK':'×')+' · DNS '+(d[2]?'OK':'×')+' · '+d[0]+' s':'');
+   var list=el('mrEvents');list.textContent='';
+   l.log.split(',').forEach(function(row){
+     var a=row.split(':');if(!notes[a[1]])return;
+     var li=document.createElement('li');li.textContent=a[0]+' s · '+notes[a[1]];list.appendChild(li);
+   });
+ }
+ function poll(){
+   if(document.hidden||pending)return;
+   pending=true;var t=performance.now();
+   $j.ajax({url:'/mr-link.asp',dataType:'json',cache:false,timeout:6000,
+    success:function(data){render(data,Math.round(performance.now()-t))},
+    error:function(){last=null;el('mrState').textContent='<#MR_UI_noData#>';el('mrReconnect').disabled=true},
+    complete:function(){pending=false}});
+ }
+ band.onchange=function(){selected=true;reset();poll()};
+ el('mrMark').onclick=function(){
+        if(!hist.length)return;
+   try{localStorage.setItem('mr-ref-'+band.value,new Date().toLocaleString()+' · '+mean());reset()}catch(e){}
+ };
+ function request(action,btn){
+   btn.disabled=true;
+   $j.post('/start_apply.htm',{action_mode:action},null,'text').always(function(){
+     setTimeout(function(){btn.disabled=false;poll()},7000);
+   });
+ }
+ el('mrProbe').onclick=function(){request('mr_diag',this)};
+ el('mrReconnect').onclick=function(){if(confirm('<#MR_UI_warn#>'))request('mr_rejoin'+band.value,this)};
+ window.mrPoll=poll;poll();
+})();
+</script>

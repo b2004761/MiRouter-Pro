@@ -17,7 +17,10 @@ case "${1:-}" in
    rm -f /tmp/mrqos.active
    exit 0;;
  --up)
-   if [ -f /tmp/mrqos.active ]; then "$0" "$wan" --down; fi
+   if [ -f /tmp/mrqos.active ]; then
+     old=$(cat /tmp/mrqos.active)
+     "$0" "$old" --down
+   fi
    [ "$(nvram get mr_paused)" != 1 ] || exit 0
    rules=$(nvram get mr_rules)
    [ -n "$rules" ] || exit 0

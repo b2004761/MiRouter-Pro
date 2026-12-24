@@ -6,9 +6,14 @@
 <div id="mrScanStatus" role="status"></div>
 <div id="mrNetworks"></div>
 <div id="mrRecovery" hidden>
+<label><input type="checkbox" name="mr_back" value="1" id="mrBack"> <#MR_UI_back#></label>
+<p id="mrSaved"></p>
 <label><input type="checkbox" id="mrSeek"> Tự kết nối lại khi mất sóng hoặc đổi kênh</label>
 <p>Thử lại sau 10 giây kể từ khi phát hiện mất sóng, sau đó cách 20, 40 và tối đa 60 giây.</p>
 <div id="mrSame" hidden>
+<label><input id="mrAdapt" type="checkbox"> <#MR_UI_adapt#></label>
+<input id="mrBW" name="PREFIX_HT_BW" type="hidden" disabled>
+<p id="mrHint"></p>
 <label><input type="checkbox" id="mrBoost"> Tối ưu thu và phát cùng băng tần</label>
 <p>Bật WMM và xác nhận theo khối 64 khung khi áp dụng. Giữ nguyên độ rộng kênh và công suất.</p>
 <input type="hidden" name="PREFIX_wme" value="1" disabled>
@@ -27,11 +32,35 @@
 </section>
 <script>
 var mrScanning=false,mrLastScan=0;
+var mrChoice=null;
+function mrWidth(){
+ var out=document.getElementById('mrBW'), hint=document.getElementById('mrHint');
+ out.disabled=true;hint.textContent='';
+ if(!mrChoice||document.form.PREFIX_mode_x.value!=='4')return;
+ var two='PREFIX'==='rt',channel=+mrChoice[2],signal=+mrChoice[3];
+ var busy=wds_aplist.filter(function(r){
+   return r[1]&&r[1]!==mrChoice[1]&&+r[3]>=45&&
+     (two?Math.abs(+r[2]-channel)<5:Math.floor((+r[2]-(channel>=149?149:36))/16)===Math.floor((channel-(channel>=149?149:36))/16));
+ }).length;
+ var width=signal<40||busy>=4?0:two?(busy||signal<65?0:1):(!busy&&signal>=65&&/ac/i.test(mrChoice[5]||'')?2:1);
+ out.value=String(width);
+ out.disabled=!document.getElementById('mrAdapt').checked;
+ hint.textContent='<#MR_UI_suggest#> '+['20','20/40','20/40/80'][width]+' MHz · '+busy+' <#MR_UI_neighbors#>';
+}
+function mrValidSSID(field){
+ var bytes;
+ try{bytes=unescape(encodeURIComponent(field.value)).length}catch(e){bytes=33}
+ if(!bytes||bytes>32||/[\x00-\x1f\x7f]/.test(field.value)){
+   alert('<#MR_UI_badSSID#>');field.focus();return false;
+ }
+ return true;
+}
 function mrSyncBoost(){
  var box=document.getElementById('mrSame');
  box.hidden=document.form.PREFIX_mode_x.value!=='4';
- var fields=box.querySelectorAll('input[type=hidden]');
+ var fields=box.querySelectorAll('input[type=hidden]:not(#mrBW)');
  for(var i=0;i<fields.length;i++)fields[i].disabled=box.hidden||!document.getElementById('mrBoost').checked;
+ mrWidth();
 }
 function mrBusy(active){
  mrScanning=active;
@@ -39,12 +68,27 @@ function mrBusy(active){
  for(var i=0;i<buttons.length;i++)buttons[i].disabled=active;
  if(active){
    mrLastScan=0;
+   mrChoice=null;mrWidth();
    document.getElementById('mrNetworks').textContent='';
    document.getElementById('mrScanStatus').textContent='Đang quét BAND… WiFi có thể gián đoạn trong giây lát.';
  }
 }
 window.addEventListener('load',function(){
  var seek=document.getElementById('mrSeek'),form=document.form;
+ var boost=document.getElementById('mrBoost');
+ boost.checked=['wme','HT_AutoBA','HT_BAWinSize','wme_no_ack'].every(function(k,i){
+   return form['PREFIX_'+k].getAttribute('data-current')===['1','1','64','off'][i];
+ });
+ document.getElementById('mrSaved').textContent=boost.checked?'<#MR_UI_active#>':'<#MR_UI_custom#>';
+ document.getElementById('mrBack').checked=!!form.PREFIX_sta_ssid.value&&/^[34]$/.test(form.PREFIX_mode_x.value);
+ document.getElementById('mrAdapt').onchange=mrWidth;
+ form.PREFIX_sta_ssid.addEventListener('input',function(){
+   if(form.PREFIX_sta_ssid.value!==form.PREFIX_sta_ssid_org.dataset.last){
+     form.PREFIX_sta_wpa_psk.value='';
+     form.PREFIX_sta_ssid_org.dataset.last=form.PREFIX_sta_ssid.value;
+     mrChoice=null;mrWidth();
+   }
+ });
  function syncSeek(){
    seek.checked=form.PREFIX_sta_auto.value==='1';
    document.getElementById('mrRecovery').hidden=!/^[34]$/.test(form.PREFIX_mode_x.value);
@@ -77,13 +121,26 @@ function mrSurvey(mode){
 function mrSelectSource(row){
  var form=document.form;
  if(!/^[34]$/.test(form.PREFIX_mode_x.value))return;
+ mrChoice=row;mrWidth();
+ var changed=!row[0]||form.PREFIX_sta_ssid.value!==row[0];
+ if(changed)form.PREFIX_sta_wpa_psk.value='';
+ form.PREFIX_sta_ssid_org.dataset.last=row[0];
  var security=(row[4]||'').trim().toUpperCase();
  var message='Kiểm tra xác thực và mã hóa trước khi áp dụng.';
  if(/^(WPA1?PSK)?WPA2PSK\/(TKIP)?AES$/.test(security)){
    form.PREFIX_sta_auth_mode.selectedIndex=2;
    change_sta_auth_mode(1);
    message='Đã chọn WPA2-Personal và AES.';
+ }else if(/^WPA1?PSK\/(TKIP|AES)$/.test(security)){
+   form.PREFIX_sta_auth_mode.selectedIndex=1;change_sta_auth_mode(1);
+   form.PREFIX_sta_crypto.value=security.endsWith('AES')?'aes':'tkip';
+ }else{
+   form.PREFIX_sta_auth_mode.selectedIndex=-1;
+   form.PREFIX_sta_wpa_psk.value='';
+   change_sta_auth_mode(0);
+   message='<#MR_UI_verify#>';
  }
+ if(!row[0])message='<#MR_UI_hidden#>';
  var status=document.getElementById('mrScanStatus');
  status.textContent=(row[0]||'SSID ẩn')+' · Kênh '+row[2]+' · '+row[3]+'% · '+message+' Chưa áp dụng.';
  document.getElementById('mrNetworks').textContent='';
@@ -118,7 +175,7 @@ function mrNetworks(){
    button.onclick=function(){
      if(!/^[34]$/.test(document.form.PREFIX_mode_x.value))return;
      setClientIP(index);
-     document.form.PREFIX_sta_auth_mode.focus();
+     (row[0]?document.form.PREFIX_sta_auth_mode:document.form.PREFIX_sta_ssid).focus();
    };
    list.appendChild(button);
  });

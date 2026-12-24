@@ -1,0 +1,30 @@
+back|Khôi phục cấu hình kích sóng cũ nếu sau 90 giây vẫn chưa liên kết|Restore previous repeater settings if still disconnected after 90 seconds
+adapt|Dùng độ rộng kênh gợi ý từ lần quét này|Use the channel width suggested by this scan
+suggest|Đề xuất|Suggested
+neighbors|mạng lân cận mạnh|strong nearby networks
+active|Đã lưu WMM và AutoBA 64. Bỏ chọn để giữ cài đặt hiện tại.|WMM and AutoBA 64 saved. Uncheck to leave settings unchanged.
+custom|Đang dùng cấu hình riêng. Đánh dấu để áp dụng tối ưu.|Custom settings. Check to apply the preset.
+verify|Chọn xác thực thủ công theo mạng nguồn trước khi lưu.|Select authentication manually to match the source before saving.
+hidden|Mạng ẩn. Nhập tên mạng và kiểm tra xác thực.|Hidden network. Enter its name and verify authentication.
+badSSID|Nhập tên WiFi từ 1 đến 32 byte UTF-8, không có ký tự điều khiển.|Enter a WiFi name of 1–32 UTF-8 bytes without control characters.
+link|Kết nối WiFi nguồn|WiFi uplink
+band|Băng tần thu|Receiving band
+rtt|Trung bình tối đa 60 mẫu. Độ trễ HTTP tới router, trục riêng. Bộ đếm có thể bỏ sót lưu lượng tăng tốc.|Up to 60 samples averaged. HTTP time to router uses its own scale. Counters may omit offloaded traffic.
+mark|Lưu mốc so sánh|Save baseline
+retry|Kết nối lại|Reconnect
+probe|Kiểm tra IP và DNS|Test IP and DNS
+probeInfo|Khi nhấn kiểm tra, router ping 1.1.1.1 và tra example.com qua DNS nội bộ. Ping có thể bị chặn. Thời điểm tính bằng giây từ lúc bật máy.|On request, ping 1.1.1.1 and resolve example.com via local DNS. Ping may be blocked. Times are seconds since boot.
+events|12 sự kiện gần nhất|Last 12 events
+connected|Đã liên kết|Associated
+down|Mất liên kết WiFi|WiFi disconnected
+restored|Đã khôi phục cài đặt trước|Previous settings restored
+kept|Đã giữ cấu hình mới|New settings retained
+failed|Khôi phục thất bại|Restore failed
+idle|Chưa bật kích sóng|Repeater disabled
+trial|Đang thử cấu hình|Testing settings
+ch|Kênh|Channel
+duration|Lần mất sóng gần nhất|Last outage
+no|chưa xác nhận kết nối|not confirmed
+noData|Không đọc được trạng thái|Status unavailable
+warn|Kết nối lại có thể ngắt mạng tạm thời. Tiếp tục?|Reconnecting may briefly interrupt service. Continue?
+busy|Quét chưa hoàn tất. Chờ vài giây rồi thử lại.|Scan incomplete. Wait a few seconds and try again.

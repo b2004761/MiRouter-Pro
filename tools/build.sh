@@ -12,6 +12,9 @@ work/survey-test
 cc -Wall -Werror tests/recovery.c -o work/recovery-test
 work/recovery-test
 python3 tests/qos.py
+sh -n src/mrdiag
+cc -Wall -Werror tests/build11.c -o work/build11-test
+work/build11-test
 node --check src/theme.js
 node --check src/history.js
 node --check src/classic.js
@@ -25,6 +28,8 @@ offset=$(python3 -c 'import json; print(json.load(open("out/report.json"))["root
 unsquashfs -o "$offset" -d work/check "${imgs[0]}"
 test -x work/check/sbin/mrqos
 test -x work/check/bin/tc
+test -x work/check/sbin/mrdiag
+test -s work/check/www/mr-link.asp
 test "$(grep -Fc 'strcpy(data, "SiteSurvey=");' work/trunk/user/httpd/ralink.c)" = 2
 grep -aFq 'ApCliAutoConnect' work/check/sbin/rc
 grep -Fq 'mrLastScan' work/check/www/Advanced_WMode_Content.asp

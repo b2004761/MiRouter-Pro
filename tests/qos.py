@@ -22,6 +22,10 @@ with tempfile.TemporaryDirectory() as folder:
     assert not run(good,'192.168.2.6,2000,500')
     assert not run('--down')
     assert not (p/'active').exists()
+    (p/'active').write_text('apclii0\n')
+    assert not run('--up',mode='1')
+    assert not (p/'active').exists()
+    assert 'tc qdisc show dev apclii0' in log.read_text()
     lines=log.read_text()
     for dev in ('br0','eth1'):
         for minor in ('10','11'):

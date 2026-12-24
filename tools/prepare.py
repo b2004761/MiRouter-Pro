@@ -263,3 +263,5 @@ for index,lang in enumerate(('VI','EN')):
     path=dic.with_name(lang+'.footer')
     with path.open('a') as out:
         out.write('\n'+''.join(key+'='+pair[index]+'\n' for pair,key in extra.items()))
+from upgrade import install
+install(t,w,src,edit)

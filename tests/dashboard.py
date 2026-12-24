@@ -29,6 +29,9 @@ def hook(m):
     return ''
 def serve(r):
     url=urlsplit(r.request.url)
+    if url.hostname=='mock' and url.path=='/mr-link.asp':
+        link=dict(active=1,up=1,ch=36,rssi=-59,rate=433,rx=status['cpu']['total']*9000,tx=300,loss=20,trial=0,log='110:1,90:2,')
+        return r.fulfill(body=json.dumps(dict(links=[link,link],net=1,nat=4,module=1,diag=[100,1,1,2])),content_type='application/json')
     if url.hostname=='mock' and url.path in ('/wds_aplist.asp','/wds_aplist_2g.asp'):
         channel=6 if '2g' in url.path else 36
         return r.fulfill(body='wds_aplist='+json.dumps([['Old','00:11:22:33:44:54',channel,30],['NhaTest','00:11:22:33:44:55',channel,82,'WPA2PSK/AES','11n']])+';',content_type='text/javascript')
@@ -75,6 +78,10 @@ with sync_playwright() as p:
                     assert page.evaluate("new FormData(document.form).get('"+band+"_HT_BW')")==expected
                     assert page.input_value('[name='+band+'_TxPower]')=='100'
         page.wait_for_function("mrHistory.length > 0",timeout=10000)
+        page.wait_for_function("document.getElementById('mrSignal').textContent.includes('-59 dBm')")
+        assert page.locator('#mrEvents li').count()==2
+        page.click('#mrMark')
+        assert 'Mbps' in page.inner_text('#mrBase')
         assert '%' in page.inner_text('#mrSample')
         page.select_option('#mrInterval','5')
         assert page.evaluate('mrInterval()')==5000
@@ -130,8 +137,15 @@ with sync_playwright() as p:
             first.click()
             assert page.input_value('[name='+prefix+'_sta_crypto]')=='aes'
             assert page.input_value('[name='+prefix+'_sta_wpa_mode]')=='2'
+            page.check('#mrAdapt')
+            assert page.evaluate("p=>new FormData(document.form).get(p+'_HT_BW')",prefix)=='1'
+            page.fill('[name='+prefix+'_sta_wpa_psk]','example1234')
             page.evaluate('setClientIP(0)')
-            assert page.input_value('[name='+prefix+'_sta_crypto]')=='aes'
+            assert page.input_value('[name='+prefix+'_sta_wpa_psk]')==''
+            assert page.evaluate("p=>document.form[p+'_sta_auth_mode'].selectedIndex",prefix)==-1
+            page.evaluate("wds_aplist[0][0]='';setClientIP(0)")
+            assert page.input_value('[name='+prefix+'_sta_ssid]')==''
+            assert page.evaluate("mrValidSSID({value:'Nhà của tôi'})")
             page.evaluate("wds_aplist[1][4]='WPA2PSK/AES';setClientIP(1)")
             page.fill('[name='+prefix+'_sta_wpa_psk]','demoOnly123')
             assert page.input_value('[name='+prefix+'_sta_ssid]')=='NhaTest'
@@ -141,6 +155,10 @@ with sync_playwright() as p:
             page.evaluate('document.form.submit=function(){window.sent=Object.fromEntries(new FormData(this))};applyRule()')
             assert page.evaluate('window.sent.action_mode')==' Apply '
             assert page.evaluate('window.sent.'+prefix+'_sta_ssid')=='NhaTest'
+            page.fill('[name='+prefix+'_sta_ssid]','Nhà của tôi')
+            page.fill('[name='+prefix+'_sta_wpa_psk]','demoOnly123')
+            page.evaluate('applyRule()')
+            assert page.evaluate('window.sent.'+prefix+'_sta_ssid')=='Nhà của tôi'
             assert page.evaluate('window.sent.'+prefix+'_sta_crypto')=='aes'
             assert page.evaluate('window.sent.'+prefix+'_sta_wpa_mode')=='2'
             assert page.evaluate('window.sent.'+prefix+'_sta_auto')=='1'
