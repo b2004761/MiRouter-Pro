@@ -9,6 +9,8 @@ cc -Wall -Werror tests/rules.c -o work/rules-test
 work/rules-test
 cc -Wall -Werror tests/survey.c -o work/survey-test
 work/survey-test
+cc -Wall -Werror tests/recovery.c -o work/recovery-test
+work/recovery-test
 python3 tests/qos.py
 node --check src/theme.js
 node --check src/history.js

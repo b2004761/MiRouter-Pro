@@ -22,6 +22,14 @@ MI-MINI dùng WiFi 5 trên 5 GHz và WiFi 4 trên 2,4 GHz. Với router WiFi 6, 
 
 Chọn Cân bằng trên 5 GHz để thử 20/40 MHz khi 80 MHz thiếu ổn định. Khi mạng nguồn tự đổi kênh, bật Tự tìm lại kênh rồi Áp dụng. Tùy chọn này dùng chức năng ApCliAutoConnect có sẵn của driver. Nếu nguồn cố định kênh và việc dò kênh gây gián đoạn, bỏ chọn và đặt đúng kênh nguồn. Khi thử Chỉ thu, quản trị qua dây LAN để tránh mất kết nối.
 
+## Khôi phục liên kết từ Build 9
+
+Trong Kích sóng, kiểm tra **Tự kết nối lại khi mất sóng hoặc đổi kênh** rồi nhấn **Áp dụng**. Tùy chọn dùng chung giá trị với **Tự tìm**. Khi chọn chế độ quét lần đầu từ chế độ phát và chưa có tên nguồn, giao diện đánh dấu sẵn. Firmware giữ cấu hình đã lưu khi nâng cấp.
+
+Mỗi băng tần có bộ đếm riêng. Bộ giám sát kiểm tra liên kết mỗi 10 giây. Nếu driver chưa tự khôi phục sau 30 giây tính từ lần phát hiện mất liên kết đầu tiên, router yêu cầu driver tìm lại mạng nguồn. Các lần tiếp theo cách nhau 60 rồi 120 giây, tối đa 120 giây giữa hai lần. Driver có thể tự kết nối sớm hơn. Khi liên kết trở lại, thời gian chờ được đặt lại. Chế độ này không khởi động lại router, không đổi mạng nguồn và không dùng ping Internet làm điều kiện quét.
+
+Để thử trên thiết bị thật, quản trị qua LAN và ghi liên tục độ trễ tới MI-MINI, router nguồn và máy chủ thử nghiệm. Tắt riêng WiFi nguồn khoảng 1 phút rồi bật lại cùng SSID và mật khẩu. Đo thời gian tới khi kết nối lại và khi có IP. Thử lần nữa với kênh nguồn khác được phép, sau đó chỉ ngắt Internet của router nguồn để kiểm tra WiFi vẫn giữ liên kết. Lặp lại trên cả hai băng tần. Quét chủ động có thể làm gián đoạn thiết bị dùng cùng radio.
+
 ## Đo đối chứng
 
 1. Giữ cố định vị trí, kênh, máy khách, máy chủ và dây mạng. Kiểm tra liên kết Ethernet 100 Mbps song công toàn phần. Tách bài đo LAN nội bộ và bài đo qua WAN. Dùng máy chủ iperf3 riêng trong mạng thử nghiệm, không chạy máy chủ trên router.

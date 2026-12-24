@@ -11,7 +11,8 @@ static void copy_field(char *out, const char *line, int start, int width)
 int main(void)
 {
     char line[256], auth[24], mode[10];
-    int width;
+    int width, extra;
+    char ssid[34];
     char rows[1024] = "\nCh SSID BSSID\n";
     char *cursor = rows, *end, *row;
     const char *modes[] = {"11a/n/ac","11a/n/ac","11a/n","11b/g/n"};
@@ -22,12 +23,24 @@ int main(void)
     strcat(rows,"44  incomplete");
     end=rows+strlen(rows);
     for (int i=0; i<4; ++i) {
-        row=mr_scan_next(&cursor,end);
+        row=mr_scan_next(&cursor,end,ssid,&extra);
         assert(row);
+        assert(!extra && !strcmp(ssid,"Home"));
         mr_scan_fields(row,80,auth,mode);
         assert(!strcmp(auth,"WPA1PSKWPA2PSK/TKIPAES") && !strcmp(mode,modes[i]));
     }
-    assert(!mr_scan_next(&cursor,end));
+    assert(!mr_scan_next(&cursor,end,ssid,&extra));
+    for (int n=16;n<=32;n++) {
+        strcpy(rows,"149 0x");
+        for (int i=0;i<n;i++) strcat(rows,"41");
+        sprintf(rows+strlen(rows),"%-20s%-23s%-9s%-7s%-7s%-3s\n",
+            "ab:11:22:33:44:55","WPA2PSK/AES","82","11a/n/ac"," NONE"," In");
+        cursor=rows;
+        row=mr_scan_next(&cursor,rows+strlen(rows),ssid,&extra);
+        assert(row && strlen(ssid)==n && strspn(ssid,"A")==n);
+        mr_scan_fields(row,80+extra,auth,mode);
+        assert(!strcmp(auth,"WPA2PSK/AES") && !strcmp(mode,"11a/n/ac"));
+    }
     for (width=33; width<=66; width+=33) {
         snprintf(line,sizeof(line),"%-4s%-*s%-20s%-23s%-9s%-9s%-7s%-3s",
             "36",width,"Home","00:11:22:33:44:55","WPA2PSK/AES","82","11a/n/ac","NONE","In");

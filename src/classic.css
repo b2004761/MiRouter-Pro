@@ -138,3 +138,9 @@ body.mrClassic{background:#192531;color:#1b2e42;font:14px/1.5 Arial,sans-serif}
 .mrWidth{max-width:330px;margin-top:6px}
 .mrWidth button{margin:2px 0}
 .mrWidth p{font-size:13px;line-height:1.45;margin:5px 0 0}
+.mrClassic #mrScanStatus:not(:empty){margin:10px 0;font-weight:600;line-height:1.5}
+.mrClassic #mrNetworks button.btn{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;margin:5px 0}
+.mrClassic #mrNetworks small{display:block;font-size:12px;line-height:1.5}
+.mrClassic #mrRecovery label{font-weight:600;cursor:pointer}
+.mrClassic #mrRecovery input{vertical-align:middle;margin:0 4px 0 0}
+.mrClassic .mrAssist [hidden]{display:none!important}

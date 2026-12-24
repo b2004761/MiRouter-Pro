@@ -105,6 +105,9 @@ with sync_playwright() as p:
             first=page.locator('#mrNetworks button').first
             assert 'WPA2PSK/AES' in first.inner_text()
             assert '11n' in first.inner_text()
+            assert page.is_checked('#mrSeek')
+            page.uncheck('#mrSeek')
+            assert page.input_value('[name='+prefix+'_sta_auto]')=='0'
             page.check('#mrSeek')
             assert page.is_checked('[name=auto_seek_fake]')
             assert page.input_value('[name='+prefix+'_sta_auto]')=='1'
@@ -129,6 +132,14 @@ with sync_playwright() as p:
             assert page.evaluate('window.sent.'+prefix+'_sta_ssid')=='NhaTest'
             assert page.evaluate('window.sent.'+prefix+'_sta_crypto')=='aes'
             assert page.evaluate('window.sent.'+prefix+'_sta_wpa_mode')=='2'
+            assert page.evaluate('window.sent.'+prefix+'_sta_auto')=='1'
+            for code,description in [('OFF','đang tắt'),('START','Không khởi động'),('READ','driver'),('','Không thấy mạng')]:
+                page.evaluate("code=>{wds_aplist=[['','','','',code]];mrNetworks()}",code)
+                assert description in page.inner_text('#mrScanStatus')
+            page.evaluate("mrBusy(true);mrSurvey('3')")
+            assert page.input_value('[name='+prefix+'_mode_x]')=='4'
+            assert page.locator('.mrAssist button').first.is_disabled()
+            page.evaluate('mrBusy(false)')
         page.goto('http://mock/Advanced_WAN_Content.asp')
         page.select_option('[aria-label="Nhà cung cấp DNS"]',label='Quad9')
         assert page.input_value('[name=wan_dns1_x]')=='9.9.9.9'

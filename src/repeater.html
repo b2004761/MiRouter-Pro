@@ -3,9 +3,11 @@
 <p>Chọn chế độ để quét WiFi. Nếu chọn “Chỉ thu”, băng tần này sẽ ngừng phát sau khi áp dụng.</p>
 <button type="button" class="btn btn-primary" onclick="mrSurvey('4')">Thu và phát lại</button>
 <button type="button" class="btn" onclick="mrSurvey('3')">Chỉ thu</button>
-<div id="mrNetworks" role="status"></div>
+<div id="mrScanStatus" role="status"></div>
+<div id="mrNetworks"></div>
 <div id="mrRecovery" hidden>
-<label><input type="checkbox" id="mrSeek"> Tự tìm lại kênh khi WiFi nguồn đổi kênh</label>
+<label><input type="checkbox" id="mrSeek"> Tự kết nối lại khi mất sóng hoặc đổi kênh</label>
+<p>Khi mất liên kết lâu, router thử lại sau 30 giây rồi giãn dần đến 2 phút. Bỏ chọn nếu muốn giữ kênh cố định.</p>
 <p>Để giảm tải khi kích sóng, thử thu trên một băng tần và phát trên băng tần còn lại.</p>
 </div>
 <details><summary>Hướng dẫn kết nối và cấu hình WISP</summary>
@@ -17,6 +19,15 @@
 </section>
 <script>
 var mrScanning=false;
+function mrBusy(active){
+ mrScanning=active;
+ var buttons=document.querySelectorAll('.mrAssist > button');
+ for(var i=0;i<buttons.length;i++)buttons[i].disabled=active;
+ if(active){
+   document.getElementById('mrNetworks').textContent='';
+   document.getElementById('mrScanStatus').textContent='Đang quét BAND… WiFi có thể gián đoạn trong giây lát.';
+ }
+}
 window.addEventListener('load',function(){
  var seek=document.getElementById('mrSeek'),form=document.form;
  function syncSeek(){
@@ -34,10 +45,11 @@ window.addEventListener('load',function(){
 function mrSurvey(mode){
  if(mrScanning)return;
  var field=document.form.PREFIX_mode_x;
+ var fresh=!/^[34]$/.test(field.value) && !document.form.PREFIX_sta_ssid.value;
  field.value=mode;
  change_wireless_bridge();
  document.getElementById('mrRecovery').hidden=false;
- document.getElementById('mrNetworks').textContent='Đang quét…';
+ if(fresh&&!document.getElementById('mrSeek').checked)document.getElementById('mrSeek').click();
  rescan();
 }
 function mrSelectSource(row){
@@ -50,12 +62,24 @@ function mrSelectSource(row){
    change_sta_auth_mode(1);
    message='Đã chọn WPA2-Personal và AES.';
  }
- document.getElementById('mrNetworks').textContent=(row[0]||'SSID ẩn')+' · Kênh '+row[2]+' · '+(security||'Chưa rõ bảo mật')+'. '+message+' Chưa áp dụng.';
+ var status=document.getElementById('mrScanStatus');
+ status.textContent=(row[0]||'SSID ẩn')+' · Kênh '+row[2]+' · '+row[3]+'% · '+message+' Chưa áp dụng.';
+ document.getElementById('mrNetworks').textContent='';
 }
 function mrNetworks(){
  var list=document.getElementById('mrNetworks');
+ var status=document.getElementById('mrScanStatus');
+ var issues={
+   OFF:'WiFi BAND đang tắt. Bật WiFi trong mục Chung rồi quét lại.',
+   START:'Không khởi động được quét BAND. Kiểm tra lịch bật WiFi và trạng thái radio.',
+   READ:'Không đọc được kết quả từ driver BAND. Chờ vài giây rồi quét lại.'
+ };
  list.textContent='';
- if(!Array.isArray(wds_aplist)){list.textContent='Không đọc được kết quả quét.';return}
+ if(!Array.isArray(wds_aplist)){status.textContent='Không đọc được kết quả quét.';return}
+ if(wds_aplist.length===1&&!wds_aplist[0][1]&&issues[wds_aplist[0][4]]){
+   status.textContent=issues[wds_aplist[0][4]];
+   return;
+ }
  wds_aplist.map(function(row,index){return {row:row,index:index}})
  .sort(function(a,b){return Number(b.row[3])-Number(a.row[3])})
  .forEach(function(item){
@@ -64,8 +88,11 @@ function mrNetworks(){
    var button=document.createElement('button');
    button.type='button';
    button.className='btn';
-   button.style.cssText='display:block;max-width:100%;white-space:normal;margin-top:6px';
-   button.textContent=(row[0]||'SSID ẩn')+' · '+row[1]+' · Kênh '+row[2]+' · '+row[3]+'% · '+(row[4]||'Chưa rõ bảo mật')+(row[5]?' · '+row[5]:'');
+   var title=document.createElement('b'),detail=document.createElement('small');
+   title.textContent=(row[0]||'SSID ẩn')+' · '+row[3]+'% · Kênh '+row[2];
+   detail.textContent=row[1]+' · '+(row[4]||'Chưa rõ bảo mật')+(row[5]?' · '+row[5]:'');
+   button.appendChild(title);
+   button.appendChild(detail);
    button.onclick=function(){
      if(!/^[34]$/.test(document.form.PREFIX_mode_x.value))return;
      setClientIP(index);
@@ -73,6 +100,6 @@ function mrNetworks(){
    };
    list.appendChild(button);
  });
- if(!list.firstChild)list.textContent='Không thấy mạng. Chọn lại chế độ để quét lại.';
+ status.textContent=list.childElementCount ? 'Tìm thấy '+list.childElementCount+' mạng BAND · Tín hiệu mạnh nhất ở trên.' : 'Không thấy mạng BAND. Kiểm tra khoảng cách, kênh nguồn và mã vùng.';
 }
 </script>

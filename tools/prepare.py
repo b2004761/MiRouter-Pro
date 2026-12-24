@@ -34,6 +34,11 @@ for octet in (1,100,244):
     edit(h,f'"192.168.1.{octet}"',f'"192.168.2.{octet}"')
 edit(h,'"CST-8"','"UTC-7"')
 d=t/'user/shared/defaults.c'
+watchdog=t/'user/rc/watchdog.c'
+edit(watchdog,'static void\nwatchdog_on_timer(void)',(src/'recovery.h').read_text()+'\nstatic void\nwatchdog_on_timer(void)')
+edit(watchdog,'svc_timecheck();','''svc_timecheck();
+    mr_check_uplink(1, IFNAME_5G_APCLI);
+    mr_check_uplink(0, IFNAME_2G_APCLI);''')
 edit(d,'"preferred_lang", "CN"','"preferred_lang", "EN"')
 for key,a,b in [('upnp_enable_x',1,0),('http_access',0,2),('rt_radio_x',1,0),('wl_radio_x',1,0)]:
     edit(d,f'"{key}", "{a}"',f'"{key}", "{b}"')
@@ -101,13 +106,14 @@ for suffix, prefix, band in [('2g','rt','2,4 GHz'),('','wl','5 GHz')]:
     edit(page,'function setClientIP(num){',"""function setClientIP(num){
     mrSelectSource(wds_aplist[num]);""")
     edit(page,'function rescan(){','function rescan(){\n if(mrScanning)return;')
-    edit(page,'function wds_scan(){','function wds_scan(){\n if(mrScanning)return;\n mrScanning=true;')
+    edit(page,'function wds_scan(){','function wds_scan(){\n if(mrScanning)return;\n mrBusy(true);')
     edit(page,"url: '/wds_aplist", """cache:false, timeout:30000,
-        complete:function(){mrScanning=false;},
+        complete:function(){mrBusy(false);},
         url: '/wds_aplist""")
     edit(page,'wds_aplist[i][0] = decodeURIComponent(wds_aplist[i][0]);',
          'try { wds_aplist[i][0] = decodeURIComponent(wds_aplist[i][0]); } catch(e) { /* Keep raw SSID */ }')
-    edit(page,'setTimeout("wds_scan();", 1000);',"""document.getElementById('mrNetworks').textContent='Quét thất bại. Chọn lại chế độ để thử lại.';""")
+    edit(page,'setTimeout("wds_scan();", 1000);',"""wds_aplist=[["","","",""]];showLANIPList();
+            document.getElementById('mrScanStatus').textContent='Quét thất bại. Chọn lại chế độ để thử lại.';""")
     edit(page,'success: function(response){\n\t\t\tshowLANIPList();','success: function(response){\n\t\t\tshowLANIPList(); mrNetworks();')
     edit(page,"+show_name+","+$j('<span>').text(show_name).html()+")
     edit(page,'LAN bridge</option>','Cầu nối LAN</option>')
@@ -134,8 +140,16 @@ state=w/'state.js'
 edit(state,'$("tabMenu").innerHTML = tab_code;', '''$("tabMenu").innerHTML = tab_code;
         var active=document.querySelector('#tabMenu .active');
         if(active)active.parentNode.scrollLeft=Math.max(0,active.offsetLeft-active.parentNode.offsetLeft-20);''')
-edit(state,'function get_system_info(){',(src/'history.js').read_text()+'\nfunction get_system_info(){\n if(document.hidden)return;')
-edit(state,'function get_changed_status(){','function get_changed_status(){\n if(document.hidden)return;')
+edit(state,'function get_system_info(){',(src/'history.js').read_text()+'\nfunction get_system_info(){\n if(document.hidden)return;\n if(window.mrScanning){mrSchedule();return;}')
+edit(state,'function get_changed_status(){','function get_changed_status(){\n if(document.hidden)return;\n if(window.mrScanning){enableCheckChangedStatus();return;}')
+edit(state,"url: '/status_internet.asp',","url: '/status_internet.asp', timeout:15000,")
+edit(state,"error: function(xhr) {\n\t\t\t;\n\t\t},\n\t\tsuccess: function(response) {\n\t\t\tnotify_status_internet",
+     """error: function(xhr) {
+            disableCheckChangedStatus();
+            if(!document.hidden)id_check_status=setTimeout(get_changed_status,15000);
+        },
+        success: function(response) {
+            notify_status_internet""")
 edit(state,'showSystemInfo(cpu_now,1);','mrSample(cpu_now.busy,sysinfo.ram);\n\tshowSystemInfo(cpu_now,1);')
 schedule="id_system_info = setTimeout('get_system_info()', 2000);"
 text=state.read_text()
@@ -157,14 +171,21 @@ for band in ('5g','2g'):
     end=s.index('\n}',start)
     block=s[start:end]
     block=block[:block.index('#if defined(USE_WSC_WPS)')]+block[block.index('char site_chnl'):]
-    block=block.replace('int len, line_len;', 'char *limit;')
+    block=block.replace('int len, line_len;', 'char *limit; int extra;')
+    block=block.replace('memset(data, 0, 32);',
+        'if (nvram_match("'+('wl' if band=='5g' else 'rt')+'_radio_x", "0"))\n'
+        r'        return websWrite(wp, "[[\"\", \"\", \"\", \"\", \"OFF\"]]");'+'\n    memset(data, 0, 32);')
+    for status in ('START','READ'):
+        match=re.search(r'return websWrite\(wp, "\[%s\]",\s*empty\);',block)
+        block=block[:match.start()]+r'return websWrite(wp, "[[\"\", \"\", \"\", \"\", \"'+status+r'\"]]");'+block[match.end():]
     block=block[:block.index('#if defined(USE_WSC_WPS)')]+"""retval += websWrite(wp, "[");
     {
         op = data;
         limit = data + (wrq.u.data.length < sizeof(data) ? wrq.u.data.length : sizeof(data));
-        while ((sp = mr_scan_next(&op, limit)) != NULL)
+        while ((sp = mr_scan_next(&op, limit, site_ssid, &extra)) != NULL)
         {
             """+block[block.index('memcpy(site_chnl'):]
+    block=block.replace('memcpy(site_ssid, sp+4, 33);','sp += extra;')
     block=block[:block.index('site_line[line_len]')]+block[block.index('site_chnl[3]'):]
     block=block[:block.index('//\t\t\tdbg("%s')]+block[block.index('apCount++;'):]
     s=s[:start]+block+s[end:]
