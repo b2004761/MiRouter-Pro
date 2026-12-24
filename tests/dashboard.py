@@ -102,7 +102,18 @@ with sync_playwright() as p:
             first=page.locator('#mrNetworks button').first
             assert 'WPA2PSK/AES' in first.inner_text()
             assert '11n' in first.inner_text()
+            page.evaluate("""p=>{
+                document.form[p+'_sta_auth_mode'].selectedIndex=1;
+                change_sta_auth_mode(1);
+                wds_aplist[1][4]='WPA1PSKWPA2PSK/TKIPAES';
+            }""",prefix)
             first.click()
+            assert page.input_value('[name='+prefix+'_sta_crypto]')=='aes'
+            assert page.input_value('[name='+prefix+'_sta_wpa_mode]')=='2'
+            page.evaluate('setClientIP(0)')
+            assert page.input_value('[name='+prefix+'_sta_crypto]')=='aes'
+            page.evaluate("wds_aplist[1][4]='WPA2PSK/AES';setClientIP(1)")
+            page.fill('[name='+prefix+'_sta_wpa_psk]','demoOnly123')
             assert page.input_value('[name='+prefix+'_sta_ssid]')=='NhaTest'
             assert page.input_value('[name='+prefix+'_mode_x]')=='4'
             assert page.evaluate('document.documentElement.scrollWidth')==width
@@ -110,6 +121,8 @@ with sync_playwright() as p:
             page.evaluate('document.form.submit=function(){window.sent=Object.fromEntries(new FormData(this))};applyRule()')
             assert page.evaluate('window.sent.action_mode')==' Apply '
             assert page.evaluate('window.sent.'+prefix+'_sta_ssid')=='NhaTest'
+            assert page.evaluate('window.sent.'+prefix+'_sta_crypto')=='aes'
+            assert page.evaluate('window.sent.'+prefix+'_sta_wpa_mode')=='2'
         page.goto('http://mock/Advanced_WAN_Content.asp')
         page.select_option('[aria-label="Nhà cung cấp DNS"]',label='Quad9')
         assert page.input_value('[name=wan_dns1_x]')=='9.9.9.9'

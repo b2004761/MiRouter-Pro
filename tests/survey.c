@@ -12,6 +12,22 @@ int main(void)
 {
     char line[256], auth[24], mode[10];
     int width;
+    char rows[1024] = "\nCh SSID BSSID\n";
+    char *cursor = rows, *end, *row;
+    const char *modes[] = {"11a/n/ac","11a/n/ac","11a/n","11b/g/n"};
+    for (int i=0; i<4; ++i)
+        sprintf(rows+strlen(rows),"%-4d%-33s%-20s%-23s%-9s%-7s%-7s%-3s%s\n",
+            i==3?6:36+i*4,"Home","00:11:22:33:44:55","WPA1PSKWPA2PSK/TKIPAES","82",
+            modes[i]," NONE"," In",i%2?" YES PIN ":"");
+    strcat(rows,"44  incomplete");
+    end=rows+strlen(rows);
+    for (int i=0; i<4; ++i) {
+        row=mr_scan_next(&cursor,end);
+        assert(row);
+        mr_scan_fields(row,80,auth,mode);
+        assert(!strcmp(auth,"WPA1PSKWPA2PSK/TKIPAES") && !strcmp(mode,modes[i]));
+    }
+    assert(!mr_scan_next(&cursor,end));
     for (width=33; width<=66; width+=33) {
         snprintf(line,sizeof(line),"%-4s%-*s%-20s%-23s%-9s%-9s%-7s%-3s",
             "36",width,"Home","00:11:22:33:44:55","WPA2PSK/AES","82","11a/n/ac","NONE","In");

@@ -18,6 +18,18 @@ function mrSurvey(mode){
  document.getElementById('mrNetworks').textContent='Đang quét…';
  rescan();
 }
+function mrSelectSource(row){
+ var form=document.form;
+ if(!/^[34]$/.test(form.PREFIX_mode_x.value))return;
+ var security=(row[4]||'').trim().toUpperCase();
+ var message='Kiểm tra xác thực và mã hóa trước khi áp dụng.';
+ if(/^(WPA1?PSK)?WPA2PSK\/(TKIP)?AES$/.test(security)){
+   form.PREFIX_sta_auth_mode.selectedIndex=2;
+   change_sta_auth_mode(1);
+   message='Đã chọn WPA2-Personal và AES.';
+ }
+ document.getElementById('mrNetworks').textContent=(row[0]||'SSID ẩn')+' · Kênh '+row[2]+' · '+(security||'Chưa rõ bảo mật')+'. '+message+' Chưa áp dụng.';
+}
 function mrNetworks(){
  var list=document.getElementById('mrNetworks');
  list.textContent='';
@@ -35,7 +47,6 @@ function mrNetworks(){
    button.onclick=function(){
      if(!/^[34]$/.test(document.form.PREFIX_mode_x.value))return;
      setClientIP(index);
-     list.textContent='Đã chọn '+row[0]+' · Kênh '+row[2]+' · '+(row[4]||'Chưa rõ bảo mật')+'. Chưa áp dụng.';
      document.form.PREFIX_sta_auth_mode.focus();
    };
    list.appendChild(button);

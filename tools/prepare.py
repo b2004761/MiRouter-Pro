@@ -98,6 +98,8 @@ for suffix, prefix, band in [('2g','rt','2,4 GHz'),('','wl','5 GHz')]:
     end=text.index('</div>',start)
     help_html=text[text.index('>',start)+1:end]
     page.write_text(text[:start]+helper.replace('NATIVE_HELP',help_html)+text[end+6:])
+    edit(page,'function setClientIP(num){',"""function setClientIP(num){
+    mrSelectSource(wds_aplist[num]);""")
     edit(page,'setTimeout("wds_scan();", 1000);',"""document.getElementById('mrNetworks').textContent='Quét thất bại. Chọn lại chế độ để thử lại.';""")
     edit(page,'success: function(response){\n\t\t\tshowLANIPList();','success: function(response){\n\t\t\tshowLANIPList(); mrNetworks();')
     edit(page,"+show_name+","+$j('<span>').text(show_name).html()+")
@@ -141,8 +143,24 @@ helper="""static void copy_field(char *dst, const char *line, int start, int wid
     trim_r(dst);
 }
 """
-edit(radio,'#define SSURV_LINE_LEN\t',helper+(src/'survey.h').read_text().replace('pos + 9, 9','pos + 9, 7')+'\n#define SSURV_LINE_LEN\t')
+edit(radio,'#define SSURV_LINE_LEN\t',helper+(src/'survey.h').read_text()+'\n#define SSURV_LINE_LEN\t')
 s=radio.read_text()
+for band in ('5g','2g'):
+    start=s.index('ej_wl_scan_'+band+'(')
+    end=s.index('\n}',start)
+    block=s[start:end]
+    block=block[:block.index('#if defined(USE_WSC_WPS)')]+block[block.index('char site_chnl'):]
+    block=block.replace('int len, line_len;', 'char *limit;')
+    block=block[:block.index('#if defined(USE_WSC_WPS)')]+"""retval += websWrite(wp, "[");
+    {
+        op = data;
+        limit = data + (wrq.u.data.length < sizeof(data) ? wrq.u.data.length : sizeof(data));
+        while ((sp = mr_scan_next(&op, limit)) != NULL)
+        {
+            """+block[block.index('memcpy(site_chnl'):]
+    block=block[:block.index('site_line[line_len]')]+block[block.index('site_chnl[3]'):]
+    block=block[:block.index('//\t\t\tdbg("%s')]+block[block.index('apCount++;'):]
+    s=s[:start]+block+s[end:]
 for before,after in [
     ('char site_signal[10];','char site_signal[10], security[24], phy_mode[10];'),
     ('memcpy(site_signal, sp+80, 9);','memcpy(site_signal, sp+80, 9);\n\t\t\tmr_scan_fields(sp, 80, security, phy_mode);'),
